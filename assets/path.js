@@ -45,7 +45,7 @@
       var ts = el('section', 'xs'); ts.appendChild(el('h3', '', 'Попробуй сам')); ts.appendChild(el('p', '', it.ex));
       var tk = el('div', 'task'); tk.setAttribute('data-task', slug); ts.appendChild(tk);
       if (it.ans) { var dt = el('details', 'ans'); dt.appendChild(el('summary', '', 'Что это показывает')); dt.appendChild(el('p', '', it.ans)); ts.appendChild(dt); }
-      if (it.st !== 'проверено') ts.appendChild(el('p', 'muted', 'Черновик задания: формулировку проверит преподаватель.'));
+      if (it.st !== 'сверено') ts.appendChild(el('p', 'muted', 'Черновик задания: формулировка ещё не сверена с рабочей программой.'));
       b.appendChild(ts); if (window.taskMount) window.taskMount(tk, slug);
     }
     sec('Совет студента', it.tip);
