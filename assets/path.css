@@ -9,7 +9,7 @@
 .side{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:6px;max-width:440px;transform:rotate(-4deg)}
 .side a{display:flex;align-items:baseline;gap:14px;min-height:48px;padding:8px 16px;text-decoration:none;font:600 1.5rem/1 var(--hd);text-transform:uppercase;letter-spacing:.04em;color:var(--steel);
  transition:transform var(--t-fast) var(--ease),color var(--t-fast)}
-.side a i{font:700 .9rem/1 var(--hd);font-style:normal;color:var(--red)}
+.side a i{font:700 .9rem/1 var(--hd);font-style:normal;color:var(--red-tx)}
 .side a:hover,.side a:focus-visible{color:var(--ink);background:var(--paper);transform:translateX(12px) skew(var(--skew));box-shadow:5px 5px 0 var(--red)}
 .art{width:100%;max-width:560px;justify-self:center}
 .art img{display:block;width:100%;height:auto}
@@ -19,7 +19,7 @@
 .stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .stages li{padding:20px 20px 22px;background:var(--panel);clip-path:polygon(0 0,100% 0,100% 82%,88% 100%,0 100%);min-height:170px}
 .stages li:nth-child(even){transform:translateY(22px)}
-.stages b{display:block;font:700 3rem/1 var(--hd);color:var(--red)}
+.stages b{display:block;font:700 3rem/1 var(--hd);color:var(--red-tx)}
 .stages strong{display:block;font:700 1.35rem/1.1 var(--hd);text-transform:uppercase;margin:6px 0 8px}
 .stages span{color:var(--steel);font-size:.92rem}
 .how .actions{margin-top:44px}
@@ -103,7 +103,7 @@
 .src{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:44px 0 0;color:var(--steel);font-size:.92rem}
 .src a{color:var(--paper)}
 .planb{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;margin:28px 0 0;padding:22px 26px;border:3px solid var(--red);transform:rotate(-1deg)}
-.planb>.hd{grid-row:span 3;font-size:2.6rem;color:var(--red);transform:skew(var(--skew))}
+.planb>.hd{grid-row:span 3;font-size:2.6rem;color:var(--red-tx);transform:skew(var(--skew))}
 .planb h3{font-size:1.3rem}
 .planb p{margin:0}
 .planb a{color:var(--paper)}

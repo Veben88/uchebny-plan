@@ -11,7 +11,7 @@
 .route{list-style:none;margin:10px 0 0;padding:0}
 .sem{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:26px 0;border-bottom:1px solid var(--panel-2)}
 .semh{position:sticky;top:12px;align-self:start}
-.semh b{display:block;font:700 4.4rem/.9 var(--hd);color:var(--red)}
+.semh b{display:block;font:700 4.4rem/.9 var(--hd);color:var(--red-tx)}
 .semh span{font:700 1rem/1 var(--hd);letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
 .drows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .drow a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 18px;background:var(--panel);text-decoration:none;
@@ -44,7 +44,7 @@
 .facts{padding-left:1.1em;margin:8px 0 0}
 .meters{display:flex;flex-wrap:wrap;gap:10px}
 .meter{display:grid;min-width:120px;padding:10px 14px;background:var(--ink);color:var(--paper)}
-.meter b{font:700 2.4rem/1 var(--hd);color:var(--red)}
+.meter b{font:700 2.4rem/1 var(--hd);color:var(--red-tx)}
 .meter span{font-size:.82rem}
 blockquote{margin:14px 0 0;padding:10px 16px;border-left:6px solid var(--red);background:var(--paper-2)}
 blockquote footer{border:0;background:none;padding:0;color:var(--grey);font-size:.82rem}
