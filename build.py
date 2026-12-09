@@ -187,24 +187,32 @@ def start_page():
 <script type="application/json" id="pd">{json.dumps(path_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>'''
     return page("Подобрать направление по ЕГЭ · TeachMap", "Четыре этапа: предметы ЕГЭ, направления, пороги баллов, дисциплины", body, active="start", scripts=("start.js",), css=("path.css",))
 
-# ---- список дисциплин ----
+# ---- список дисциплин: «маршрут» по семестрам, поиск, вкладки семестров, тип, курсовая ----
 def disciplines_page():
     sems = sorted({x for i in ITEMS for x in sem_list(i["sem"])})
     tabs = '<button type="button" class="tab" data-sem="" aria-pressed="true">Все</button>' + "".join(f'<button type="button" class="tab" data-sem="{x}" aria-pressed="false">{x}<span class="vh"> семестр</span></button>' for x in sems)
-    rows = ""
-    for it in ORDER:
-        c = CARDS[it["slug"]]
-        rows += (f'<li data-sems=" {" ".join(map(str, sem_list(it["sem"])))} " data-kr="{1 if has_course(it) else 0}" data-q="{E((title_of(it) + " " + c["brief"] + " " + c["what"]).lower().replace("ё", "е"))}">'
-                 f'<a href="d/{it["slug"]}.html"><b>{E(title_of(it))}</b><span>{sem_words(it["sem"])} · {hours_words(it)}{" · курсовая" if has_course(it) else ""}</span>'
-                 f'<small>{E(STATUS[c["status"]].split(":")[0])}</small></a></li>')
-    body = f'''<div class="wrap"><h1>Дисциплины {E(DIR_LABEL)}</h1>
-<p class="lead">{len(ITEMS)} дисциплин учебного плана простым языком. Источник: {E(META["plan"])}.</p>
-<div class="filters"><label class="vh" for="q">Поиск по дисциплинам</label><input id="q" type="search" placeholder="Найти дисциплину" autocomplete="off">
-<div class="tabs" role="group" aria-label="Семестр"><span class="tabl" aria-hidden="true">Семестр:</span>{tabs}</div>
+    types = sorted({i["type"] for i in ITEMS}, key=lambda t: [i["type"] for i in ORDER].index(t))
+    topt = '<option value="">Все типы</option>' + "".join(f'<option value="{E(t)}">{E(t)}</option>' for t in types)
+    groups = ""
+    for n in sorted({start_sem(i["sem"]) for i in ITEMS}):
+        rows = ""
+        for it in (i for i in ORDER if start_sem(i["sem"]) == n):
+            c = CARDS[it["slug"]]
+            rows += (f'<li class="drow" data-sems=" {" ".join(map(str, sem_list(it["sem"])))} " data-kr="{1 if has_course(it) else 0}" data-type="{E(it["type"])}" '
+                     f'data-q="{E((title_of(it) + " " + it["idx"] + " " + c["brief"] + " " + c["what"]).lower().replace("ё", "е"))}">'
+                     f'<a href="d/{it["slug"]}.html"><b>{E(title_of(it))}</b><span>{sem_words(it["sem"])} · {hours_words(it)} · {E(it["type"])}'
+                     f'{(" · " + E(controls_words(it["controls"]))) if it["controls"] else ""}</span><small class="chip">{E(STATUS[c["status"]].split(":")[0])}</small></a></li>')
+        groups += f'<li class="sem" data-start="{n}"><div class="semh"><b>{n:02d}</b><span>семестр</span></div><ul class="drows">{rows}</ul></li>'
+    body = f'''<div class="wrap"><p class="kicker" style="margin-top:28px">Учебный план · {E(INST)} {E(UNI)}</p>
+<h1 class="scene-h" style="margin-top:0">Дисциплины <em>{E(DIR["code"])}</em></h1>
+<p class="lead">{E(DIR["name"])}: {len(ITEMS)} дисциплин простым языком, по семестрам. Источник: {E(META["plan"])}.</p>
+<div class="filters dark"><label class="vh" for="q">Поиск по дисциплинам</label><input id="q" type="search" placeholder="Найти дисциплину или код" autocomplete="off">
+<label class="vh" for="ty">Тип дисциплины</label><select id="ty">{topt}</select>
+<div class="tabs" role="group" aria-label="Семестр"><span class="tabl" aria-hidden="true">Семестр</span>{tabs}</div>
 <label class="check inline"><input type="checkbox" id="kr"><span>Есть курсовая работа или проект</span></label></div>
-<p class="muted" id="cnt" aria-live="polite">Показано: {len(ITEMS)} из {len(ITEMS)}</p>
-<ul class="dlist" id="dl">{rows}</ul><p id="none" class="note" hidden>Ничего не нашлось. Попробуй другое слово или выбери «Все».</p></div>'''
-    return page(f"Дисциплины {DIR_LABEL} · TeachMap", f"Все дисциплины направления {DIR_LABEL} {UNI} простым языком: что изучают и какая нагрузка", body, active="disc", scripts=("list.js",))
+<p class="cnt" id="cnt" aria-live="polite">Показано: {len(ITEMS)} из {len(ITEMS)}</p>
+<ol class="route" id="dl">{groups}</ol><p id="none" class="note" hidden>Ничего не нашлось. Попробуй другое слово или выбери «Все».</p></div>'''
+    return page(f"Дисциплины {DIR_LABEL} · TeachMap", f"Все дисциплины направления {DIR_LABEL} {UNI} простым языком: что изучают и какая нагрузка", body, active="disc", scripts=("list.js",), css=("disc.css",))
 
 # ---- страница дисциплины ----
 def links_of(slug):
@@ -223,7 +231,7 @@ def load_block(it):
     facts = [f'Всего {hours_words(it)}, {sem_words(it["sem"])}.',
              f'В аудитории {con} {plural(con, "час", "часа", "часов")}' + (": " + ", ".join(room) if room else "") + f'; самостоятельно {self_}.',
              f'Итог: {E(controls_words(it["controls"]) or "форма контроля не указана")}.']
-    return (f'<section><h2>Нагрузка</h2>' + (f'<div class="bar" role="img" aria-label="Распределение часов: {E(", ".join(f"{l} {v} ч" for v, c, l in segs))}">{bar}</div><ul class="leg">{leg}</ul>' if h else "")
+    return (f'<section class="dark"><h2>Нагрузка</h2>' + (f'<div class="bar" role="img" aria-label="Распределение часов: {E(", ".join(f"{l} {v} ч" for v, c, l in segs))}">{bar}</div><ul class="leg">{leg}</ul>' if h else "")
             + '<ul class="facts">' + "".join(f"<li>{f}</li>" for f in facts) + '</ul></section>')
 def students_block(slug, c):
     r = RATINGS.get(slug); nn = (r or {}).get("n", 0); scope = E(CONFIG.get("ratings_scope") or "студенты, прошедшие предмет")
@@ -233,41 +241,41 @@ def students_block(slug, c):
     else:
         inner = f'<p class="muted">Пока мало ответов: оценки показываются от {MIN_N} ответов (сейчас {nn}). Оценивают: {scope}.</p>'
     tip = f'<blockquote><p>{E(c["tip"])}</p><footer>Совет студента</footer></blockquote>' if c["tip"] else ""
-    return f'<section id="ratings" data-slug="{slug}"><h2>Что говорят студенты</h2>{inner}{tip}</section>'
-def more_block(slug, c):
-    parts = []
-    th = tlist(c["themes"]); learn = blist(c["learn"])
-    if th or learn:
-        parts.append('<details><summary>Темы курса</summary>' + (f'<p><b>Чему научишься:</b></p><ul>{"".join(f"<li>{E(x)}</li>" for x in learn)}</ul>' if learn else "")
-                     + (f'<p><b>Темы:</b></p><ul>{"".join(f"<li>{E(x)}</li>" for x in th)}</ul>' if th else "") + '</details>')
+    return f'<section class="paper" id="ratings" data-slug="{slug}"><h2>Что говорят студенты</h2>{inner}{tip}</section>'
+def links_block(slug):
     up, dn = links_of(slug)
-    if up or dn:
-        li = lambda lst: "".join(f'<li><a href="{s}.html">{E(title_of(BY[s]))}</a> <span class="tag">{LT[t]}</span><br><small>{E(str(BY[s]["sem"]))} сем. · {E(w)}</small></li>' for s, t, w in lst)
-        parts.append('<details><summary>До и после этого предмета</summary>'
-                     + (f'<p><b>Опирается на:</b></p><ul class="ll">{li(up)}</ul>' if up else "") + (f'<p><b>Пригодится для:</b></p><ul class="ll">{li(dn)}</ul>' if dn else "")
-                     + '<p class="muted">«Нужен» — без этого предмета трудно начать, «помогает» — полезная опора. Связи предложены командой проекта по содержанию предметов; это не официальные требования учебного плана.</p></details>')
-    if c["example"]:
-        parts.append(f'<details><summary>Пример задания</summary><p>{E(c["example"])}</p>' + (f'<p><b>Что это показывает:</b> {E(c["answer"])}</p>' if c["answer"] else "") + '</details>')
-    return f'<section class="more"><h2 class="vh">Подробнее</h2>{"".join(parts)}</section>' if parts else ""
+    if not (up or dn): return ""
+    li = lambda lst: "".join(f'<li><a href="{s}.html">{E(title_of(BY[s]))}</a><span class="tagk">{LT[t]}</span><br><small>{E(str(BY[s]["sem"]))} сем. · {E(w)}</small></li>' for s, t, w in lst)
+    return ('<section class="dark"><h2>До и после</h2>' + (f'<p class="muted">Опирается на:</p><ul class="ll">{li(up)}</ul>' if up else "")
+            + (f'<p class="muted">Пригодится для:</p><ul class="ll">{li(dn)}</ul>' if dn else "")
+            + '<p class="muted">«Нужен» — без этого предмета трудно начать, «помогает» — полезная опора. Связи предложены командой проекта по содержанию предметов; это не официальные требования учебного плана.</p></section>')
 def disc_page(it):
+    """Досье дисциплины: шапка (код, название, семестр, нагрузка, статус), основная колонка (описание, назначение, значение для профессии,
+    темы, пример задания, отзывы), боковая (нагрузка, «до и после», источник и статус сверки, «Стало ли понятнее?»)."""
     s = it["slug"]; c = CARDS[s]; st = c["status"]; name = title_of(it)
-    what = c["what"] or c["brief"]
-    head = (f'<p class="crumbs"><a href="../disciplines.html">← Дисциплины {E(DIR["code"])}</a></p><h1>{E(name)}</h1>'
-            f'<p class="meta">{sem_words(it["sem"])} · {hours_words(it)} · {E(controls_words(it["controls"]))}</p><p class="status">{E(STATUS[st])}</p>')
-    blocks = [f'<section><h2>Что это</h2><p>{E(what)}</p></section>' if what else '<section><h2>Что это</h2><p class="muted">Описание этой дисциплины готовится. Ниже — нагрузка из учебного плана.</p></section>']
-    if c["why"]: blocks.append(f'<section><h2>Зачем в профессии</h2><p>{E(c["why"])}</p></section>')
-    blocks += [load_block(it), students_block(s, c), more_block(s, c)]
+    what = c["what"] or c["brief"]; learn = blist(c["learn"]); th = tlist(c["themes"])
+    meta = [sem_words(it["sem"]), hours_words(it)] + ([E(controls_words(it["controls"]))] if it["controls"] else [])
+    head = (f'<p class="crumbs"><a class="back" href="../disciplines.html">◀ Дисциплины {E(DIR["code"])}</a></p><div class="dhead"><span class="tag red">{E(it["idx"])}</span>'
+            f'<h1>{E(name)}</h1><ul class="dmeta">{"".join(f"<li>{m}</li>" for m in meta)}<li class="st">{E(STATUS[st].split(":")[0])}</li></ul></div>')
+    main = [f'<section class="paper"><h2>Что это</h2><p>{E(what)}</p></section>' if what else '<section class="paper"><h2>Что это</h2><p class="muted">Описание этой дисциплины готовится. Нагрузка — из учебного плана.</p></section>']
+    if learn: main.append(f'<section class="paper"><h2>Чему научишься</h2><ul>{"".join(f"<li>{E(x)}</li>" for x in learn)}</ul></section>')
+    if c["why"]: main.append(f'<section class="paper"><h2>Зачем в профессии</h2><p>{E(c["why"])}</p></section>')
+    if th: main.append(f'<details><summary>Темы курса</summary><ul>{"".join(f"<li>{E(x)}</li>" for x in th)}</ul></details>')
+    if c["example"]: main.append(f'<details><summary>Пример задания</summary><p>{E(c["example"])}</p>' + (f'<p><b>Что это показывает:</b> {E(c["answer"])}</p>' if c["answer"] else "") + '</details>')
+    main.append(students_block(s, c))
     if st == "сверено":
         chk = ('<p>Сверено с рабочей программой' + (f' · {E(c["on"])}' if c["on"] else "") + '.</p><p class="muted">Текст подготовлен с помощью ИИ-ассистента и сверен студентом с рабочей программой'
                + (f': {E(c["src"])}' if c["src"] else "") + (f'; версия плана: {E(c["planver"])}' if c["planver"] else "") + '.</p>')
     else:
         chk = f'<p class="muted">{E(STATUS[st])}. Нагрузка и формы контроля взяты из учебного плана без изменений.</p>'
-    fb = f'<section class="fb" id="fb" data-slug="{s}"></section>' if FEEDBACK_URL else ""
-    err = f'<p><a href="../feedback.html?d={s}">Сообщить об ошибке</a></p>' if FEEDBACK_URL else (f'<p>Нашли ошибку? Напишите: {E(CONTACT)}</p>' if CONTACT else "")
-    body = f'<article class="wrap narrow disc" data-slug="{s}">{head}{"".join(b for b in blocks if b)}<section class="check-foot">{chk}</section>{fb}{err}</article>'
+    side = [load_block(it), links_block(s), f'<section class="dark"><h2>Источник и статус</h2>{chk}</section>']
+    if FEEDBACK_URL: side.append(f'<section class="fb" id="fb" data-slug="{s}"></section><p class="err-link"><a href="../feedback.html?d={s}">Сообщить об ошибке</a></p>')
+    elif CONTACT: side.append(f'<p>Нашли ошибку? Напишите: {E(CONTACT)}</p>')
+    body = (f'<article class="wrap disc" data-slug="{s}">{head}<div class="dossier"><div class="dmain">{"".join(main)}</div>'
+            f'<aside class="dside" aria-label="Нагрузка, связи и сверка">{"".join(x for x in side if x)}</aside></div></article>')
     extra = (f'<meta name="ratings-url" content="{E(RATINGS_URL)}">' if RATINGS_URL else "") + (f'<meta name="feedback-url" content="{E(FEEDBACK_URL)}"><meta name="feedback-page" content="../feedback.html">' if FEEDBACK_URL else "")
     scripts = (("live.js",) if RATINGS_URL else ()) + (("feedback.js",) if FEEDBACK_URL else ())
-    return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra)
+    return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra, css=("disc.css",))
 
 # ---- о проекте ----
 def about_page():
