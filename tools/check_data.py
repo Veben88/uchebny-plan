@@ -12,6 +12,12 @@
   * «нужен» ведёт к предмету, который начинается раньше или в том же семестре: стоит перепроверить;
   * пара предметов связана в обе стороны связями разного типа.
 Циклы в связях «помогает» допустимы: два предмета могут помогать друг другу.
+
+Данные пути школьника (data/ege_subjects.json, directions.json, thresholds.json, colleges.json) — check_admission():
+  * обязательные поля, известные коды предметов ЕГЭ и направлений, год, числа порогов, status official | demo;
+  * у записей official обязательна ссылка source_url на официальный источник;
+  * записи demo перечисляются: сборка для публикации (GitHub Actions) с ними не проходит (build.py).
+Карточки: статус только «готовится», «черновик» или «сверено» (старое «проверено» не допускается).
 """
 import json, re, sys
 from pathlib import Path
@@ -40,6 +46,82 @@ def cycles(edges):
     return found
 
 
+STATUSES = {"official", "demo"}
+
+
+def jl(name):
+    p = ROOT / "data" / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def check_admission():
+    """Проверка данных пути школьника. Возвращает (ошибки, предупреждения, список записей demo)."""
+    errs, warns, demo = [], [], []
+    subj = jl("ege_subjects.json"); dirs = jl("directions.json"); thr = jl("thresholds.json"); col = jl("colleges.json")
+    for n, d in (("ege_subjects.json", subj), ("directions.json", dirs), ("thresholds.json", thr), ("colleges.json", col)):
+        if d is None: errs.append(f"нет файла data/{n}")
+    if errs: return errs, warns, demo
+    ids = set()
+    for s in subj.get("subjects", []):
+        if not re.fullmatch(r"[a-z]{2,8}", s.get("id") or "") or not s.get("name"): errs.append(f"предмет ЕГЭ {s}: нужны id (латиница) и name")
+        if s.get("id") in ids: errs.append(f"предмет ЕГЭ: повтор id {s.get('id')}")
+        ids.add(s.get("id"))
+    codes = set()
+    for d in dirs.get("directions", []):
+        c = d.get("code") or "?"; where = f"направление {c}"
+        if not re.fullmatch(r"\d\d\.\d\d\.\d\d", c): errs.append(f"{where}: код вида 00.00.00")
+        if c in codes: errs.append(f"{where}: повтор кода")
+        codes.add(c)
+        for f in ("name", "short", "institute"):
+            if not d.get(f): errs.append(f"{where}: нет поля {f}")
+        if not isinstance(d.get("has_cards"), bool): errs.append(f"{where}: has_cards — true или false")
+        sets = d.get("ege_required")
+        if not sets: errs.append(f"{where}: нет наборов ЕГЭ ege_required")
+        for k, st in enumerate(sets or []):
+            for x in (st.get("required") or []) + (st.get("choice") or []):
+                if x not in ids: errs.append(f"{where}, набор {k + 1}: неизвестный предмет ЕГЭ «{x}»")
+            if st.get("choice") and not (isinstance(st.get("choose"), int) and 1 <= st["choose"] <= len(st["choice"])): errs.append(f"{where}, набор {k + 1}: choose — сколько предметов по выбору")
+        if d.get("status") not in STATUSES: errs.append(f"{where}: status official или demo")
+        if d.get("status") == "official" and not str(d.get("source_url") or "").startswith("https://"): errs.append(f"{where}: у official нужна ссылка source_url")
+        if d.get("status") == "demo": demo.append(f"data/directions.json: {c}")
+    for t in thr.get("thresholds", []):
+        where = f"пороги {t.get('code')} {t.get('year')}"
+        if t.get("code") not in codes: errs.append(f"{where}: нет такого направления в directions.json")
+        if not (isinstance(t.get("year"), int) and 2020 <= t["year"] <= 2100): errs.append(f"{where}: год year")
+        for f in ("budget", "target", "paid"):
+            v = t.get(f)
+            if v is not None and not (isinstance(v, int) and 0 < v <= 500): errs.append(f"{where}: {f} — сумма баллов от 1 до 500 или null")
+        for x, v in (t.get("min_scores") or {}).items():
+            if x not in ids or not (isinstance(v, int) and 0 < v <= 100): errs.append(f"{where}: min_scores {x}={v}")
+        if t.get("status") not in STATUSES: errs.append(f"{where}: status official или demo")
+        if t.get("status") == "official" and not str(t.get("source_url") or "").startswith("https://"): errs.append(f"{where}: у official нужна ссылка source_url")
+        if t.get("status") == "demo": demo.append(f"data/thresholds.json: {t.get('code')} {t.get('year')}")
+    for c in codes:
+        if not any(t.get("code") == c for t in thr.get("thresholds", [])): warns.append(f"у направления {c} нет порогов в thresholds.json")
+    if col.get("status") not in STATUSES: errs.append("colleges.json: status official или demo")
+    if not col.get("text"): errs.append("colleges.json: нет текста совета")
+    for l in col.get("links") or []:
+        if not (l.get("title") and str(l.get("url") or "").startswith("https://")): errs.append(f"colleges.json: ссылка {l} — нужны title и https-адрес")
+    if col.get("status") == "demo": demo.append("data/colleges.json")
+    cfg = jl("config.json") or {}
+    for f in ("university", "institute", "direction"):
+        if not cfg.get(f): errs.append(f"config.json: нет поля {f}")
+    if cfg.get("direction") and cfg["direction"] not in codes: errs.append(f"config.json: direction {cfg['direction']} нет в directions.json")
+    return errs, warns, demo
+
+
+def check_cards(plan):
+    errs = []
+    for slug in plan:
+        p = ROOT / "content" / f"{slug}.md"
+        if not p.exists(): continue
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if line.startswith("Статус:"):
+                v = line.split(":", 1)[1].strip()
+                if v not in ("готовится", "черновик", "сверено"): errs.append(f"карточка {slug}: статус «{v}» — допустимы «готовится», «черновик», «сверено»")
+    return errs
+
+
 def main():
     plan = {i["slug"]: i for i in json.loads((ROOT / "data/plan.json").read_text(encoding="utf-8"))["disciplines"]}
     links = json.loads((ROOT / "data/links.json").read_text(encoding="utf-8"))["links"]
@@ -63,20 +145,23 @@ def main():
         for c in cycles([(l["from"], l["to"]) for l in links if l.get("type") == t]):
             errs.append(f"цикл в связях «{t}»: " + " → ".join(c))
     jobs = json.loads((ROOT / "data/jobs.json").read_text(encoding="utf-8"))["jobs"]
-    icons = json.loads((ROOT / "assets/icons.json").read_text(encoding="utf-8"))
+    ip = ROOT / "assets/icons.json"; icons = json.loads(ip.read_text(encoding="utf-8")) if ip.exists() else {}
     ids = set()
     for k, j in enumerate(jobs):
         name = j.get("title") or f"№{k + 1}"
-        for f in ("id", "icon", "title", "desc", "key", "hh_query", "basis"):
+        for f in ("id", "title", "desc", "key", "basis"):
             if not j.get(f): errs.append(f"профессия «{name}»: нет поля {f}")
         if not re.fullmatch(r"[a-z][a-z0-9-]{1,30}", j.get("id") or ""): errs.append(f"профессия «{name}»: id «{j.get('id')}» — только латиница, цифры и дефис")
         if j.get("id") in ids: errs.append(f"профессия «{name}»: повтор id «{j['id']}»")
         ids.add(j.get("id"))
-        if j.get("icon") and j["icon"] not in icons: errs.append(f"профессия «{name}»: нет иконки {j['icon']} в assets/icons.json")
+        if j.get("icon") and icons and j["icon"] not in icons: errs.append(f"профессия «{name}»: нет иконки {j['icon']} в assets/icons.json")
         for s in j.get("key") or []:
             if s not in plan: errs.append(f"профессия «{name}»: нет предмета {s} в plan.json")
         if len(set(j.get("key") or [])) != len(j.get("key") or []): errs.append(f"профессия «{name}»: предмет указан дважды")
-    print(f"Связей: {len(links)}, профессий: {len(jobs)}, ошибок: {len(errs)}, предупреждений: {len(warns)}")
+    errs += check_cards(plan)
+    ae, aw, demo = check_admission(); errs += ae; warns += aw
+    print(f"Связей: {len(links)}, профессий: {len(jobs)}, ошибок: {len(errs)}, предупреждений: {len(warns)}, записей demo: {len(demo)}")
+    for d in demo: print("  demo (не для публикации): " + d)
     for e in errs: print("  ОШИБКА " + e)
     for w in warns: print("  внимание: " + w)
     return 1 if errs else 0

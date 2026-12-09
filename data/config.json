@@ -1,6 +1,15 @@
 {
-  "ratings_url": "https://script.google.com/macros/s/AKfycbwot6CAS_bKlqtKYDDqnkmwF-KGOW0BIo_2xo0CTKJnvDUg6Krz00hzT3OhTO6R7bqs/exec",
-  "survey_url": "",
-  "contact": "",
-  "feedback_url": "https://script.google.com/macros/s/AKfycbwnvf1CiX3xo8ZdcPWSWqSClmNSyE3ekx4KMXZ1lxzfGWYl5wWZjP-R1LGgsOg1mvGK/exec"
+ "ratings_url": "https://script.google.com/macros/s/AKfycbwot6CAS_bKlqtKYDDqnkmwF-KGOW0BIo_2xo0CTKJnvDUg6Krz00hzT3OhTO6R7bqs/exec",
+ "survey_url": "",
+ "contact": "",
+ "feedback_url": "https://script.google.com/macros/s/AKfycbwnvf1CiX3xo8ZdcPWSWqSClmNSyE3ekx4KMXZ1lxzfGWYl5wWZjP-R1LGgsOg1mvGK/exec",
+ "university": "ДВФУ",
+ "university_full": "Дальневосточный федеральный университет",
+ "institute": "Политехнический институт",
+ "direction": "27.03.01",
+ "plan_source": "data/plan.json",
+ "content_dir": "content",
+ "registration_url": "",
+ "metrics_url": "",
+ "ratings_scope": "группа Б3125"
 }
