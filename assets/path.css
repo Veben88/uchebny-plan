@@ -109,7 +109,6 @@
 .planb a{color:var(--paper)}
 .jobs{margin-top:28px}
 details{margin:14px 0;background:var(--panel);padding:0 18px}
-summary{min-height:50px;display:flex;align-items:center;gap:10px;cursor:pointer;font:700 1.1rem/1 var(--hd);letter-spacing:.06em;text-transform:uppercase}
 details[open]{padding-bottom:14px}
 
 /* ---- этап 4: дисциплины направления ---- */

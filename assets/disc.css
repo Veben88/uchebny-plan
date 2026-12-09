@@ -26,7 +26,7 @@
 .crumbs{margin:18px 0 0}
 .dhead{padding:10px 0 6px}
 .dhead .tag{margin-bottom:12px}
-.dhead h1{font-size:clamp(2rem,4.8vw,3.6rem);line-height:1.02;max-width:20ch;font-style:italic}
+.dhead h1{font-size:clamp(2rem,4.8vw,3.6rem);line-height:1.1;max-width:20ch;font-style:italic}
 .dmeta{display:flex;flex-wrap:wrap;gap:8px 10px;margin:16px 0 0;padding:0;list-style:none}
 .dmeta li{padding:6px 12px;background:var(--panel);font:600 .95rem/1.2 var(--hd);letter-spacing:.05em;text-transform:uppercase}
 .dmeta li.st{background:transparent;border:1.5px solid var(--steel);color:var(--steel)}

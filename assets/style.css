@@ -113,11 +113,13 @@ textarea{min-height:100px}
 .fbtrap,.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:26px 0 8px}
 
+summary{min-height:50px;display:flex;align-items:center;gap:10px;cursor:pointer;font:700 1.1rem/1 var(--hd);letter-spacing:.06em;text-transform:uppercase}
+
 /* ---- подвал ---- */
 footer{border-top:3px solid var(--red);background:#0B0B0E;padding:22px 0 28px;font-size:.9rem;color:var(--steel)}
 footer b{color:var(--paper)}
 footer p{max-width:60em}
-.fl a{display:inline-block;padding:10px 0;margin-right:16px;font:600 .95rem/1 var(--hd);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--paper)}
+.fl a{display:inline-block;margin-right:16px;font:600 .95rem/44px var(--hd);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--paper)}
 .fl a:hover{color:var(--red)}
 
 /* ---- анимации: одна библиотека ---- */
