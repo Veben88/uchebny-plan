@@ -46,6 +46,7 @@
       send(URL, body).then(function (r) {
         if (r.s !== 'ok' && r.s !== 'unconfirmed') { send_.disabled = false; msg.textContent = r.s === 'offline' ? 'Нет соединения: ответ не отправлен.' : r.s === 'busy' ? 'Сервис занят, ответ не сохранён. Попробуй через минуту.' : 'Сервис не принял ответ, ничего не сохранено. Попробуй ещё раз позже.'; return; }
         mark(slug, vote); while (box.firstChild) box.removeChild(box.firstChild); box.appendChild(h);
+        try { document.dispatchEvent(new CustomEvent('tm-clarity', { detail: { v: vote } })); } catch (e) {}   // для статистики (app.js)
         box.appendChild(el('p', 'fbok', r.s === 'ok' ? 'Спасибо, ответ принят! Он поможет сделать описание понятнее.' : 'Ответ отправлен, но сервис не подтвердил приём — мы не можем сказать наверняка, что он сохранился.'));
         var fp = document.querySelector('meta[name="feedback-page"]'); if (fp) { var a = el('a', '', 'Рассказать подробнее'); a.href = fp.content; var pp = el('p', 'muted'); pp.appendChild(a); box.appendChild(pp); }
       });
