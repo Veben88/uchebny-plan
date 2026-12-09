@@ -1,0 +1,56 @@
+/* TeachMap · страницы «О проекте», регистрация, рефлексия, обратная связь, 404 */
+.sc{padding-top:30px}
+.sc .scene-h{margin-top:0}
+.sc>.lead{margin-bottom:26px}
+
+/* лист формы: тёмная панель со срезанным углом */
+.sheet{position:relative;margin:22px 0;padding:24px 28px 18px;background:var(--panel);clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%)}
+.sheet::before{content:"";position:absolute;left:0;top:0;width:8px;height:100%;background:var(--red)}
+.sheet>h2:first-child{margin-top:0}
+.sheet .check{background:var(--panel-2)}
+.sheet .check:has(input:checked){background:var(--red)}
+.sheet .hint{font-size:.95rem}
+
+.scale{display:flex;flex-wrap:wrap}
+.scale .check{position:relative;flex:0 1 64px;min-width:48px;justify-content:center;font:700 1.2rem/1 var(--hd)}
+.scale .check input{position:absolute;opacity:0}
+.scale .check:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.consent,.rep{margin:16px 0;padding:16px 18px;background:var(--ink);border-left:6px solid var(--red)}
+.consent p{font-size:.92rem;white-space:pre-line}
+.rep{border-top:0;border-right:0;border-bottom:0}
+.sheet .err:empty{display:none}
+.rep legend{font:700 1.1rem/1.2 var(--hd);text-transform:uppercase;padding:0 6px}
+.fq{border:0;padding:0;margin:22px 0}
+.fq legend{font:700 1.15rem/1.25 var(--hd);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;padding:0}
+.fopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.req{color:var(--red)}
+.fbad{outline:3px solid var(--red);outline-offset:6px}
+
+/* итог отправки */
+.done{margin:22px 0;padding:26px 28px;background:var(--paper);color:var(--ink);clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+.done h2{margin:0 0 10px;font-size:2.2rem;font-style:italic}
+.done h2::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:14px;background:var(--red);transform:rotate(45deg)}
+.done b{font:700 1.5rem/1 var(--hd);letter-spacing:.08em;background:var(--ink);color:var(--paper);padding:4px 10px;display:inline-block}
+
+/* текстовые страницы */
+.prose{max-width:860px}
+.prose h2{color:var(--paper)}
+.prose h2::before{content:"";display:inline-block;width:14px;height:14px;background:var(--red);transform:rotate(45deg);margin:0 14px 4px 2px}
+.prose li{margin:6px 0}
+.flow{list-style:none;padding:0;counter-reset:f;display:grid;gap:10px}
+.flow li{counter-increment:f;position:relative;padding:14px 18px 14px 70px;background:var(--panel);clip-path:polygon(0 0,100% 0,100% 80%,97% 100%,0 100%)}
+.flow li::before{content:"0" counter(f);position:absolute;left:18px;top:12px;font:700 1.8rem/1 var(--hd);color:var(--red)}
+.stat{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none}
+.stat li{margin:0;padding:12px 16px;background:var(--panel);font-size:.95rem}
+.stat b{display:block;font:700 2.2rem/1 var(--hd);color:var(--red)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
+
+/* 404 */
+.lost{display:grid;gap:8px;padding-top:40px}
+.lost .big404{font:700 clamp(6rem,24vw,13rem)/.85 var(--hd);font-style:italic;color:var(--red);text-shadow:8px 8px 0 var(--paper)}
+
+@media (max-width:760px){
+ .sheet{padding:20px 16px 14px 22px}
+ .fopts{grid-template-columns:1fr}
+ .done{padding:22px 18px}
+}

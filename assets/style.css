@@ -109,26 +109,9 @@ textarea{min-height:100px}
 .check input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--red)}
 .check:has(input:checked){background:var(--red)}
 .check.inline{display:inline-flex;margin:0 8px 8px 0}
-.scale{display:flex;flex-wrap:wrap}
-.consent,.rep{margin:16px 0;padding:16px 18px;background:var(--panel);border-left:6px solid var(--red)}
-.consent p{font-size:.92rem;white-space:pre-line}
-.fq{border:0;padding:0;margin:20px 0}
-.fq legend{font:700 1.15rem/1.25 var(--hd);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;padding:0}
-.fopts{display:grid;gap:8px}
 .hint{color:var(--steel);margin-top:0}
-.req{color:var(--red)}
-.fbad{outline:3px solid var(--red);outline-offset:6px}
 .fbtrap,.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:26px 0 8px}
-
-/* ---- текстовые страницы ---- */
-.prose{max-width:860px}
-.prose h2{color:var(--paper)}
-.prose h2::before{content:"";display:inline-block;width:14px;height:14px;background:var(--red);transform:rotate(45deg);margin:0 14px 4px 2px}
-.prose li{margin:6px 0}
-.flow{list-style:none;padding:0;counter-reset:f;display:grid;gap:10px}
-.flow li{counter-increment:f;position:relative;padding:14px 18px 14px 70px;background:var(--panel);clip-path:polygon(0 0,100% 0,100% 80%,97% 100%,0 100%)}
-.flow li::before{content:"0" counter(f);position:absolute;left:18px;top:12px;font:700 1.8rem/1 var(--hd);color:var(--red)}
 
 /* ---- подвал ---- */
 footer{border-top:3px solid var(--red);background:#0B0B0E;padding:22px 0 28px;font-size:.9rem;color:var(--steel)}

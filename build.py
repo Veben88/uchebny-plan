@@ -112,7 +112,7 @@ def min_css(src):
     return ''.join(out).strip()
 def min_js(src):
     return '\n'.join(l for l in (x.strip() for x in src.splitlines()) if l and not l.startswith('//')) + '\n'
-ASSETS = ("style.css", "path.css", "disc.css", "app.js", "start.js", "list.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
+ASSETS = ("style.css", "path.css", "disc.css", "forms.css", "app.js", "start.js", "list.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
 ASSET_V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ASSETS if (ROOT / "assets" / f).exists())).hexdigest()[:8]
 
 NAV = (("start", "start.html", "Подбор"), ("disc", "disciplines.html", "Дисциплины"), ("about", "about.html", "О проекте"))
@@ -278,26 +278,30 @@ def disc_page(it):
     return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra, css=("disc.css",))
 
 # ---- о проекте ----
+def scene(kicker, title, lead="", em=""):
+    return (f'<p class="kicker">{kicker}</p><h1 class="scene-h">{title}{f" <em>{em}</em>" if em else ""}</h1>'
+            + (f'<p class="lead">{lead}</p>' if lead else ""))
+
 def about_page():
     cnt = {k: sum(1 for c in CARDS.values() if c["status"] == k) for k in STATUS}
     fb = '<a href="feedback.html">Расскажите, что получилось и что нет</a>.' if FEEDBACK_URL else ""
-    body = f'''<div class="wrap narrow prose"><h1>О проекте</h1>
-<p class="lead">TeachMap — цифровой инструмент для школьников: помогает выбрать направление по своим ЕГЭ ({E(INST)}, {E(UNI)}) и понять, чему там учат. Это студенческий проект, а не официальный сайт {E(UNI)}.</p>
+    lead = f"TeachMap — цифровой инструмент для школьников: помогает выбрать направление по своим ЕГЭ ({E(INST)}, {E(UNI)}) и понять, чему там учат. Это студенческий проект, а не официальный сайт {E(UNI)}."
+    body = f'''<div class="wrap narrow prose sc">{scene("Досье проекта", "О проекте", lead)}
 <h2>Кто мы</h2><p>Студенты направления {E(DIR_LABEL)}. Проект сделан в рамках проектной деятельности; в следующем семестре прототип проверяют школьники.</p>
 <h2>Откуда данные</h2><ul><li>Нагрузка и формы контроля: {E(META["plan"])}, {E(META["approved"])}. Данные сверены {E(META["checked"])}.</li>
 <li>Описания дисциплин: рабочие программы дисциплин (РПД).</li><li>Наборы ЕГЭ и пороги баллов: правила приёма {E(UNI)}. Это ориентир: официальные значения определяет приёмная комиссия.</li></ul>
 <h2>Как создаются карточки дисциплин</h2><ol class="flow"><li><b>Рабочая программа.</b> Берём официальную программу дисциплины.</li>
 <li><b>ИИ-ассистент.</b> Готовит черновик карточки простым языком по рабочей программе.</li><li><b>Сверка студентом.</b> Второй студент-редактор сверяет текст с рабочей программой и исправляет.</li>
 <li><b>Журнал сверки.</b> Записываем, кто сверил, когда и по какой версии учебного плана. Дата сверки видна на странице дисциплины.</li></ol>
-<p>Сейчас: сверено с рабочей программой — {cnt["сверено"]}, черновик команды — {cnt["черновик"]}, описание готовится — {cnt["готовится"]} из {len(ITEMS)}.</p>
+<p>Сейчас из {len(ITEMS)} дисциплин:</p><ul class="stat"><li><b>{cnt["сверено"]}</b>сверено с рабочей программой</li><li><b>{cnt["черновик"]}</b>черновик команды</li><li><b>{cnt["готовится"]}</b>описание готовится</li></ul>
 <h2>Как считаются оценки студентов</h2><p>Студенты ({E(CONFIG.get("ratings_scope") or "группа")}) анонимно оценивают пройденные дисциплины от 1 до 5. На сайте — медиана, и только если ответили не меньше {MIN_N} человек.</p>
 <h2 id="privacy">Как мы обращаемся с данными</h2><ul><li>Пройти путь и читать карточки можно без регистрации. Выбранные предметы и баллы хранятся только на твоём устройстве.</li>
 <li>Регистрация нужна только участникам испытаний: чтобы сохранить прогресс и учесть ответы. Мы спрашиваем имя или ник, класс, год выпуска и контакт для восстановления — и ничего больше. Регистрация возможна только с согласием на обработку персональных данных, для несовершеннолетних — с согласием законного представителя.</li>
 <li>Для оценки прототипа сайт считает действия (пройден шаг, открыта карточка) со случайным номером без имени и контактов. Куки для этого не используются, внешних счётчиков нет.</li></ul>
 <p class="todo">Официальный текст политики обработки персональных данных будет опубликован вместе с формой регистрации после утверждения.</p>
-<h2>Участникам испытаний</h2><p><a href="register.html">Регистрация</a> · <a href="reflection.html">Форма рефлексии (6 вопросов)</a></p>
+<h2>Участникам испытаний</h2><p class="cta"><a class="btn sm" href="register.html">Регистрация</a><a class="btn-o" href="reflection.html">Форма рефлексии (6 вопросов)</a></p>
 <h2>Обратная связь</h2><p>{fb}{(" Контакты: " + E(CONTACT)) if CONTACT else ""}</p></div>'''
-    return page("О проекте · TeachMap", "Кто мы, откуда данные, как создаются карточки, как считаются оценки и как мы обращаемся с данными", body, active="about")
+    return page("О проекте · TeachMap", "Кто мы, откуда данные, как создаются карточки, как считаются оценки и как мы обращаемся с данными", body, active="about", css=("forms.css",))
 
 # ---- регистрация и рефлексия ----
 def register_page():
@@ -311,7 +315,7 @@ def register_page():
         sample = '<p class="todo"><b>Образец.</b> Текст согласия не получен: эта форма только для проверки и не публикуется.</p>' if CONSENT_PREVIEW else ""
         main = f'''{sample}
 <p class="note" id="regdemo" hidden>Приём регистраций ещё не подключён: форма работает как образец и ничего не отправляет.</p>
-<form id="reg" novalidate data-consent="{ver}"><p class="hint">Нужно только участникам испытаний: чтобы сохранить прогресс. Поля — минимум.</p>
+<form id="reg" class="sheet" novalidate data-consent="{ver}"><p class="hint">Нужно только участникам испытаний: чтобы сохранить прогресс. Поля — минимум.</p>
 <label class="field">Имя или ник<input name="name" maxlength="40" autocomplete="nickname" required></label>
 <label class="field">Класс<select name="grade" required><option value="">Выбери</option><option>8</option><option>9</option><option>10</option><option>11</option><option value="done">Уже окончил(а) школу</option></select></label>
 <label class="field">Год выпуска из школы<input name="year" inputmode="numeric" maxlength="4" required></label>
@@ -324,22 +328,22 @@ def register_page():
 <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="err" id="regerr" role="alert" hidden></p><p class="actions"><button class="btn" type="submit">Зарегистрироваться</button></p>
 <p class="muted">Подробнее: <a href="about.html#privacy">как мы обращаемся с данными</a>.</p></form>
-<div id="regok" hidden><h2 tabindex="-1">Готово</h2><p>Твой код участника: <b id="code"></b>. Запиши его: по коду можно загрузить прогресс на другом устройстве.</p></div>'''
-    body = f'''<div class="wrap narrow"><h1>Регистрация участника испытаний</h1>{main}
-<section class="loadcode"><h2>У меня уже есть код</h2><form id="load" novalidate><label class="field">Код участника<input name="code" maxlength="12" autocomplete="off"></label>
+<div id="regok" class="done" hidden><h2 tabindex="-1">Готово</h2><p>Твой код участника: <b id="code"></b>. Запиши его: по коду можно загрузить прогресс на другом устройстве.</p></div>'''
+    body = f'''<div class="wrap narrow sc">{scene("Участникам испытаний", "Регистрация")}{main}
+<section class="loadcode sheet"><h2>У меня уже есть код</h2><form id="load" novalidate><label class="field">Код участника<input name="code" maxlength="12" autocomplete="off"></label>
 <p class="err" id="loaderr" role="alert" hidden></p><p class="actions"><button class="btn-o" type="submit">Загрузить прогресс</button></p></form></section></div>'''
-    return page("Регистрация участника · TeachMap", "Регистрация участника испытаний сайта: только с согласием на обработку персональных данных", body, scripts=("register.js",), noindex=CONSENT_PREVIEW)
+    return page("Регистрация участника · TeachMap", "Регистрация участника испытаний сайта: только с согласием на обработку персональных данных", body, scripts=("register.js",), noindex=CONSENT_PREVIEW, css=("forms.css",))
 def reflection_page():
     qs = [("q1", "Что ты хотел(а) узнать, когда открыл(а) сайт?"), ("q2", "Что получилось понять или найти?"), ("q3", "Где ты запутался(ась) или что было непонятно?"),
           ("q4", "Помог ли шаг с баллами (бюджет, целевое, платное)? Почему?"), ("q5", "Чего не хватило, чтобы принять решение?")]
     fields = "".join(f'<label class="field">{k + 1}. {E(t)}<textarea name="{n}" rows="3" maxlength="800"></textarea></label>' for k, (n, t) in enumerate(qs))
     scale = "".join(f'<label class="check inline"><input type="radio" name="score" value="{i}"><span>{i}</span></label>' for i in range(1, 6))
-    body = f'''<div class="wrap narrow"><h1>Форма рефлексии</h1><p class="lead">Для участников испытаний: 6 вопросов, ответы свободные. Не пиши имя и контакты.</p>
+    body = f'''<div class="wrap narrow sc">{scene("Участникам испытаний", "Рефлексия", "6 вопросов, ответы свободные. Не пиши имя и контакты.", "6 вопросов")}
 <p class="note" id="rfdemo" hidden>Приём ответов ещё не подключён: форма работает как образец и ничего не отправляет.</p>
-<form id="rf" novalidate>{fields}<fieldset class="field"><legend>6. Насколько понятным был сайт? (1 — совсем непонятно, 5 — всё понятно)</legend><div class="scale">{scale}</div></fieldset>
+<form id="rf" class="sheet" novalidate>{fields}<fieldset class="field"><legend>6. Насколько понятным был сайт? (1 — совсем непонятно, 5 — всё понятно)</legend><div class="scale">{scale}</div></fieldset>
 <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="err" id="rferr" role="alert" hidden></p>
-<p class="actions"><button class="btn" type="submit">Отправить</button></p></form><div id="rfok" hidden><h2 tabindex="-1">Спасибо!</h2><p>Ответы помогут сделать сайт понятнее.</p></div></div>'''
-    return page("Форма рефлексии · TeachMap", "Шесть вопросов для участников испытаний сайта", body, scripts=("reflect.js",))
+<p class="actions"><button class="btn" type="submit">Отправить</button></p></form><div id="rfok" class="done" hidden><h2 tabindex="-1">Спасибо!</h2><p>Ответы помогут сделать сайт понятнее.</p></div></div>'''
+    return page("Форма рефлексии · TeachMap", "Шесть вопросов для участников испытаний сайта", body, scripts=("reflect.js",), css=("forms.css",))
 
 # ---- обратная связь (прежняя анкета; адрес и API те же) ----
 ROLES = [("school89", "Школьник 8–9 класса"), ("school1011", "Школьник 10–11 класса"), ("graduate", "Выпускник школы или колледжа"), ("student", "Студент"), ("parent", "Родитель"),
@@ -367,17 +371,18 @@ def feedback_page():
              f_q("Контакт для ответа (необязательно)", '<input type="text" name="contact" maxlength="120" placeholder="Почта или Telegram" autocomplete="off" aria-label="Контакт для ответа">'
                  '<label class="check"><input type="checkbox" name="consent"><span>Согласен(на) на обработку контакта, чтобы команда проекта могла ответить</span></label>', roles=ADULT, hint="Нужен только если вы хотите получить ответ. Контакт не публикуется."),
              f_q("Публикация", '<label class="check"><input type="checkbox" name="quote"><span>Можно анонимно процитировать мой комментарий на сайте или в презентации проекта</span></label>')]
-    body = f'''<div class="wrap narrow"><h1>Обратная связь</h1><p class="lead">Около двух минут. Обязательны два вопроса: кто вы и стало ли вам понятнее.</p>
+    body = f'''<div class="wrap narrow sc">{scene("Анкета · около двух минут", "Обратная связь", "Обязательны два вопроса: кто вы и стало ли вам понятнее.")}
 <p class="note" id="fbdemo" hidden role="note"><b>Демонстрационный режим.</b> Приём ответов ещё не подключён, форма ничего не отправляет.</p>
-<form id="fbform" class="ff" novalidate><p class="hint">Форма анонимная: мы не спрашиваем имя и не сохраняем IP-адрес. У школьников 8–11 классов контакт не принимается.</p>
+<form id="fbform" class="ff sheet" novalidate><p class="hint">Форма анонимная: мы не спрашиваем имя и не сохраняем IP-адрес. У школьников 8–11 классов контакт не принимается.</p>
 {"".join(q)}<div id="rest" hidden>{"".join(inner)}</div><input class="hp fbtrap" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="err" id="fbmsg" role="status" aria-live="polite"></p><p class="actions"><button class="btn" id="fbsend" type="submit">Отправить</button></p></form></div>'''
     extra = f'<meta name="feedback-url" content="{E(FEEDBACK_URL)}">'
-    return page("Обратная связь · TeachMap", "Анонимная анкета: что получилось, что нет", body, scripts=("form.js",), extra_head=extra)
+    return page("Обратная связь · TeachMap", "Анонимная анкета: что получилось, что нет", body, scripts=("form.js",), extra_head=extra, css=("forms.css",))
 
 def notfound_page():
-    body = '<div class="wrap narrow"><h1>Страница не найдена</h1><p>Возможно, адрес изменился.</p><p><a class="btn" href="index.html">На главную</a></p></div>'
-    return page("Страница не найдена · TeachMap", "Такой страницы нет", body, noindex=True)
+    body = ('<div class="wrap narrow sc lost"><p class="big404" aria-hidden="true">404</p><h1 class="scene-h">Страница не найдена</h1>'
+            '<p class="lead">Возможно, адрес изменился.</p><p class="cta"><a class="btn" href="index.html">На главную</a><a class="btn-o" href="start.html">Начать подбор</a></p></div>')
+    return page("Страница не найдена · TeachMap", "Такой страницы нет", body, noindex=True, css=("forms.css",))
 
 # ---- перенаправления со старых адресов ----
 REDIRECTS = {"catalog.html": "disciplines.html", "plan.html": "disciplines.html", "map.html": "start.html", "path.html": "start.html",
