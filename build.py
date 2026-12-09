@@ -41,7 +41,12 @@ _spec = importlib.util.spec_from_file_location("check_data", ROOT / "tools/check
 _errs, _warns, DEMO = _cd.check_admission()
 if _errs:
     print("Ошибки в данных пути школьника:\n  " + "\n  ".join(_errs)); sys.exit(1)
-if PRODUCTION and (DEMO or CONSENT_PREVIEW):
+# Публикация с демо-данными — только по явному решению владельца проекта: "allow_demo_in_production": true в config.json.
+# Тогда сборка проходит с предупреждением (плашки «ДЕМО» на сайте остаются); образец формы регистрации без согласия — никогда.
+ALLOW_DEMO = CONFIG.get("allow_demo_in_production") is True
+if PRODUCTION and DEMO and ALLOW_DEMO and not CONSENT_PREVIEW:
+    print("::warning title=Демо-данные::Сайт публикуется с тестовыми данными (allow_demo_in_production в data/config.json): " + "; ".join(DEMO))
+elif PRODUCTION and (DEMO or CONSENT_PREVIEW):
     print("Сборка для публикации остановлена: на сайте остались тестовые данные.")
     for d in DEMO: print("  demo: " + d)
     if CONSENT_PREVIEW: print("  образец формы регистрации без текста согласия (TM_CONSENT_PREVIEW)")
@@ -381,7 +386,7 @@ def build():
     for it in ITEMS: pages[f"d/{it['slug']}.html"] = disc_page(it)
     for name, txt in pages.items(): (OUT / name).write_text(txt, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"Готово: {len(pages)} страниц в {OUT}" + (f". Тестовых записей demo: {len(DEMO)} (сборка не для публикации)" if DEMO else ""))
+    print(f"Готово: {len(pages)} страниц в {OUT}" + (f". Тестовых записей demo: {len(DEMO)} (на сайте — с плашкой «ДЕМО»)" if DEMO else ""))
 
 if __name__ == "__main__":
     build()

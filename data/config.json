@@ -11,5 +11,6 @@
  "content_dir": "content",
  "registration_url": "",
  "metrics_url": "",
- "ratings_scope": "группа Б3125"
+ "ratings_scope": "группа Б3125",
+ "allow_demo_in_production": true
 }
