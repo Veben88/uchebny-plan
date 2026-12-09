@@ -1,0 +1,152 @@
+/* TeachMap × P5 — главная (постер) и путь из 4 этапов (миссия): плитки ЕГЭ, цели-направления, числа порогов, «План Б». */
+/* ---- главная ---- */
+.poster{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;min-height:calc(100vh - 67px);padding:28px 0 40px}
+.title{display:grid;gap:10px;margin:0 0 26px;font-size:clamp(3.2rem,8vw,7.2rem)}
+.title span{justify-self:start;display:inline-block;padding:4px 18px 2px;transform:skew(var(--skew)) rotate(-3deg)}
+.title span:nth-child(1){background:var(--paper);color:var(--ink);box-shadow:8px 8px 0 var(--red)}
+.title span:nth-child(2){background:var(--red);margin-left:8%;transform:skew(var(--skew)) rotate(2deg);box-shadow:-8px 8px 0 var(--paper)}
+.sub{display:inline-block;max-width:30em;margin:0 0 34px;padding:10px 18px;border-left:6px solid var(--red);font-size:1.15rem}
+.side{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:6px;max-width:440px;transform:rotate(-4deg)}
+.side a{display:flex;align-items:baseline;gap:14px;min-height:48px;padding:8px 16px;text-decoration:none;font:600 1.5rem/1 var(--hd);text-transform:uppercase;letter-spacing:.04em;color:var(--steel);
+ transition:transform var(--t-fast) var(--ease),color var(--t-fast)}
+.side a i{font:700 .9rem/1 var(--hd);font-style:normal;color:var(--red)}
+.side a:hover,.side a:focus-visible{color:var(--ink);background:var(--paper);transform:translateX(12px) skew(var(--skew));box-shadow:5px 5px 0 var(--red)}
+.art{width:100%;max-width:560px;justify-self:center}
+.art img{display:block;width:100%;height:auto}
+.how{padding:40px 0 70px}
+.how h2{font-size:2.6rem;margin:0 0 24px}
+.how h2 em{font-style:normal;color:var(--red)}
+.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stages li{padding:20px 20px 22px;background:var(--panel);clip-path:polygon(0 0,100% 0,100% 82%,88% 100%,0 100%);min-height:170px}
+.stages li:nth-child(even){transform:translateY(22px)}
+.stages b{display:block;font:700 3rem/1 var(--hd);color:var(--red)}
+.stages strong{display:block;font:700 1.35rem/1.1 var(--hd);text-transform:uppercase;margin:6px 0 8px}
+.stages span{color:var(--steel);font-size:.92rem}
+.how .actions{margin-top:44px}
+
+/* ---- миссия: шапка этапа ---- */
+.mission{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;padding-top:24px}
+.steps{display:flex;gap:12px;list-style:none;margin:0;padding:0 4px}
+.steps li{display:grid;place-items:center;width:36px;height:36px;transform:rotate(45deg);border:2px solid var(--steel);font:700 1rem/1 var(--hd)}
+.steps li span{transform:rotate(-45deg)}
+.steps li.done{background:var(--steel);color:var(--ink)}
+.steps li.now{background:var(--red);border-color:var(--red);box-shadow:3px 3px 0 var(--paper)}
+.stage-name{font:700 1.1rem/1.2 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:0}
+.step.enter>*{animation:in-up 420ms var(--ease) both}
+.step.enter>*:nth-child(2){animation-delay:70ms}.step.enter>*:nth-child(3){animation-delay:140ms}.step.enter>*:nth-child(n+4){animation-delay:200ms}
+
+/* ---- этап 1: плитки предметов ---- */
+.subjects{border:0;padding:0;margin:8px 0 0}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{position:relative;display:grid;grid-template-rows:auto 1fr;gap:10px;min-height:132px;padding:16px 16px 14px;background:var(--panel);cursor:pointer;
+ clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);transition:transform var(--t-fast) var(--ease),background var(--t-fast)}
+.tile input{position:absolute;opacity:0;width:1px;height:1px}
+.tile svg{width:44px;height:44px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tile .nm{align-self:end;font:700 1.25rem/1.05 var(--hd);text-transform:uppercase;letter-spacing:.02em}
+.tile .mk{position:absolute;right:10px;top:26px;width:26px;height:26px;display:grid;place-items:center;background:var(--paper);color:var(--red);font:700 1rem/1 var(--hd);transform:rotate(45deg) scale(0);transition:transform var(--t-fast) var(--ease)}
+.tile .mk span{transform:rotate(-45deg)}
+.tile:hover{background:var(--panel-2);transform:translateY(-3px)}
+.tile:has(input:checked){background:var(--red);transform:scale(1.03) rotate(-1deg);box-shadow:0 0 0 3px var(--paper)}
+.tile:has(input:checked) svg{animation:jump 220ms var(--ease)}
+.tile:has(input:checked) .mk{transform:rotate(45deg) scale(1)}
+.tile:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+
+/* ---- нижняя панель этапа ---- */
+.bar-bottom{position:sticky;bottom:0;z-index:20;margin-top:30px;background:var(--ink);border-top:3px solid var(--red)}
+.bar-bottom .wrap{display:flex;align-items:center;gap:16px 24px;min-height:86px;flex-wrap:wrap}
+.count{display:flex;align-items:baseline;gap:12px;margin:0 0 0 auto;font:700 1.1rem/1 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--steel)}
+.count b{font-size:3rem;color:var(--paper);letter-spacing:0}
+
+/* ---- этап 2: направления-«цели» ---- */
+.dirs-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.dsearch{margin:0 0 18px}
+.targets{list-style:none;margin:0;padding:12px 0 0;display:grid;gap:26px}
+.target{position:relative}
+.target .code{position:absolute;left:-6px;top:-14px;z-index:1}
+.target .paper{padding:30px 28px 24px}
+.target h3{font-size:2.1rem;margin:0 0 8px}
+.fit{display:inline-flex;align-items:center;gap:10px;margin:8px 0 0;font:700 1.05rem/1.2 var(--hd);letter-spacing:.06em;text-transform:uppercase}
+.fit::before{content:"";flex:none;width:14px;height:14px;transform:rotate(45deg);background:var(--red)}
+.fit.no{color:var(--grey)}.fit.no::before{background:transparent;border:2px solid var(--grey)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 26px;margin:14px 0 0;padding:12px 0 0;border-top:2px solid var(--ink)}
+.facts div{display:grid}
+.facts dt{font:600 .78rem/1.2 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.facts dd{margin:0;font:700 1.7rem/1.1 var(--hd)}
+.target .actions{margin:18px 0 0}
+.target.dim .paper{background:var(--paper-2)}
+.loadout h3{font-size:1.4rem;margin:0 0 12px}
+.loadout ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.loadout li{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--ink);font-weight:600}
+.loadout li::before{content:"";flex:none;width:10px;height:10px;background:var(--red);transform:rotate(45deg)}
+
+/* ---- этап 3: баллы ---- */
+.dir-name{font:700 1.4rem/1.2 var(--hd);text-transform:uppercase;letter-spacing:.04em;margin:0 0 18px}
+.scores-in{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:0 0 30px}
+.scores-in label{display:grid;gap:6px;font:600 .9rem/1.15 var(--hd);letter-spacing:.1em;text-transform:uppercase;color:var(--steel)}
+.scores-in input{width:150px!important;font:700 1.6rem/1 var(--hd)!important;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.sum{display:flex;align-items:baseline;gap:12px;margin:0 0 0 auto;font:700 1rem/1 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--steel)}
+.sum b{font-size:3.4rem;color:var(--paper);letter-spacing:0}
+.sum small{font:500 .85rem/1.3 var(--tx);letter-spacing:0;text-transform:none;max-width:14em}
+.big3{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px}
+.big{padding:20px 24px 24px;min-height:260px;display:grid;align-content:space-between;gap:10px}
+.big:nth-child(1){background:var(--paper);color:var(--ink);clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}
+.big:nth-child(2){background:var(--red);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);transform:translateY(18px)}
+.big:nth-child(3){background:var(--panel);clip-path:polygon(6% 0,100% 0,100% 100%,0 100%)}
+.big .lbl{font:700 1.4rem/1 var(--hd);letter-spacing:.1em;text-transform:uppercase;margin:0}
+.big .what{font-size:.88rem;opacity:.85;max-width:22em;margin:6px 0 0}
+.big .num{font:700 clamp(4.4rem,9vw,7.6rem)/.85 var(--hd);letter-spacing:-.02em;margin:0}
+.big .num small{font-size:.22em;letter-spacing:.1em;margin-left:6px}
+.big .you{font:700 1.05rem/1.2 var(--hd);letter-spacing:.06em;text-transform:uppercase;margin:0}
+.gauge{position:relative;height:10px;background:rgba(128,128,128,.35);margin-top:8px}
+.gauge b{position:absolute;left:0;top:0;bottom:0;background:currentColor;opacity:.5}
+.gauge i{position:absolute;top:-6px;width:4px;height:22px;background:currentColor}
+.src{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:44px 0 0;color:var(--steel);font-size:.92rem}
+.src a{color:var(--paper)}
+.planb{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;margin:28px 0 0;padding:22px 26px;border:3px solid var(--red);transform:rotate(-1deg)}
+.planb>.hd{grid-row:span 3;font-size:2.6rem;color:var(--red);transform:skew(var(--skew))}
+.planb h3{font-size:1.3rem}
+.planb p{margin:0}
+.planb a{color:var(--paper)}
+.jobs{margin-top:28px}
+details{margin:14px 0;background:var(--panel);padding:0 18px}
+summary{min-height:50px;display:flex;align-items:center;gap:10px;cursor:pointer;font:700 1.1rem/1 var(--hd);letter-spacing:.06em;text-transform:uppercase}
+details[open]{padding-bottom:14px}
+
+/* ---- этап 4: дисциплины направления ---- */
+.samples{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.samples a{display:grid;gap:8px;height:100%;padding:20px 20px 18px;background:var(--paper);color:var(--ink);text-decoration:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.samples a:hover{box-shadow:inset 0 -6px 0 var(--red)}
+.samples b{font:700 1.3rem/1.1 var(--hd);text-transform:uppercase}
+.samples span{font-size:.9rem;color:var(--grey)}
+.aside{color:var(--steel);margin-top:30px}
+.aside a{color:var(--paper)}
+
+/* ---- телефон и планшет ---- */
+@media(max-width:980px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.samples{grid-template-columns:1fr 1fr}.dirs-grid{grid-template-columns:1fr}.loadout{order:-1}}
+@media(max-width:760px){
+ .poster{grid-template-columns:1fr;min-height:0;padding:16px 0 30px}
+ .art{order:-1;max-width:290px;margin:-4px auto -24px}
+ .title{font-size:clamp(2.7rem,14vw,4rem)}
+ .poster .btn{width:100%}
+ .side{transform:none;max-width:none;margin-top:28px}
+ .stages{grid-template-columns:1fr}.stages li:nth-child(even){transform:none}.stages li{min-height:0}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .tile{min-height:112px;padding:12px}
+ .tile .nm{font-size:1.05rem}
+ .bar-bottom .wrap{min-height:0;padding-top:10px;padding-bottom:12px;gap:8px 16px}
+ .bar-bottom .btn{flex:1 1 100%;font-size:1.2rem}
+ .count b{font-size:2.3rem}
+ .loadout{padding:14px 16px}
+ .loadout h3{font-size:1rem;margin-bottom:8px}
+ .loadout ul{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+ .loadout li{padding:4px 10px;font-size:.88rem}
+ .target h3{font-size:1.6rem}
+ .target .paper{padding:26px 18px 20px}
+ .big3{grid-template-columns:1fr;gap:12px}
+ .big{min-height:0;clip-path:polygon(0 0,100% 0,97% 100%,0 100%)!important;transform:none!important}
+ .scores-in label{flex:1 1 40%}
+ .scores-in input{width:100%!important}
+ .sum{margin-left:0}
+ .planb{grid-template-columns:1fr;transform:none}.planb>.hd{grid-row:auto}
+ .samples{grid-template-columns:1fr}
+}

@@ -112,42 +112,50 @@ def min_css(src):
     return ''.join(out).strip()
 def min_js(src):
     return '\n'.join(l for l in (x.strip() for x in src.splitlines()) if l and not l.startswith('//')) + '\n'
-ASSETS = ("style.css", "app.js", "start.js", "list.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
+ASSETS = ("style.css", "path.css", "disc.css", "app.js", "start.js", "list.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
 ASSET_V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ASSETS if (ROOT / "assets" / f).exists())).hexdigest()[:8]
 
-NAV = (("start", "start.html", "Подобрать направление"), ("disc", "disciplines.html", f"Дисциплины {DIR['code']}"), ("about", "about.html", "О проекте"))
+NAV = (("start", "start.html", "Подбор"), ("disc", "disciplines.html", "Дисциплины"), ("about", "about.html", "О проекте"))
 def header(b, active):
-    items = "".join(f'<li><a href="{b}{h}"{" aria-current=page" if k == active else ""}>{E(t)}</a></li>' for k, h, t in NAV)
-    return (f'<header class="top"><div class="wrap"><a class="logo" href="{b}index.html"><img src="{b}assets/logo-icon.svg" alt="" width="28" height="28">TeachMap</a>'
-            f'<nav aria-label="Разделы"><ul>{items}</ul></nav></div></header>')
+    items = "".join(f'<li><a href="{b}{h}"{" aria-current=page" if k == active else ""}><i>0{n}</i>{E(t)}</a></li>' for n, (k, h, t) in enumerate(NAV, 1))
+    return (f'<header class="top"><div class="wrap"><a class="logo" href="{b}index.html" aria-label="TeachMap — на главную"><b>TEACH</b><i>MAP</i></a>'
+            f'<button type="button" class="burger" aria-expanded="false" aria-controls="nav">Меню</button>'
+            f'<nav class="nav" id="nav" aria-label="Разделы"><ul class="menu">{items}</ul></nav></div></header>')
 def footer(b):
     links = [f'<a href="{b}about.html">О проекте</a>', f'<a href="{b}about.html#privacy">Как мы обращаемся с данными</a>', f'<a href="{b}register.html">Участникам испытаний</a>']
     if FEEDBACK_URL: links.append(f'<a href="{b}feedback.html">Обратная связь</a>')
     return (f'<footer><div class="wrap"><p><b>Справочный студенческий проект, не официальный сайт {E(UNI)}.</b> Информация не заменяет правила приёма '
-            f'и консультацию приёмной комиссии.</p><p class="fl">{" · ".join(links)}</p>'
+            f'и консультацию приёмной комиссии.</p><p class="fl">{"".join(links)}</p>'
             f'<p><button type="button" class="link" id="bigfont" aria-pressed="false">Крупный шрифт</button></p>'
             + (f'<p>Контакты: {E(CONTACT)}</p>' if CONTACT else "") + '</div></footer>')
-def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noindex=False):
+def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noindex=False, css=()):
     b = "../" * depth
     metas = "".join(f'<meta name="{n}" content="{E(v)}">' for n, v in (("tm-metrics", METRICS_URL), ("tm-reg", REG_URL)) if v)
     js = "".join(f'<script src="{b}assets/{s}?v={ASSET_V}" defer></script>' for s in ("app.js",) + tuple(scripts))
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(title)}</title><meta name="description" content="{E(desc)}">' + ('<meta name="robots" content="noindex">' if noindex else "")
-            + f'<meta name="theme-color" content="#F6F8FB"><link rel="icon" type="image/svg+xml" href="{b}assets/logo-icon.svg">'
+            + f'<meta name="theme-color" content="#101014"><link rel="icon" type="image/svg+xml" href="{b}assets/logo-icon.svg">'
+            f'<link rel="preload" href="{b}assets/fonts/oswald-cyrillic.woff2" as="font" type="font/woff2" crossorigin>'
             f'<link rel="preload" href="{b}assets/fonts/montserrat-core.woff2" as="font" type="font/woff2" crossorigin>'
-            f'<link rel="stylesheet" href="{b}assets/style.css?v={ASSET_V}">{metas}{extra_head}'
+            + "".join(f'<link rel="stylesheet" href="{b}assets/{c}?v={ASSET_V}">' for c in ("style.css",) + tuple(css)) + f'{metas}{extra_head}'
             '<script>try{if(localStorage.getItem("tm-big")==="1")document.documentElement.classList.add("big")}catch(e){}</script></head><body>'
             f'<a class="skip" href="#main">К содержимому</a>{header(b, active)}<main id="main">{body}</main>{footer(b)}{js}</body></html>')
 
-# ---- главная ----
+# ---- главная: постер «Куда поступить?», 4 этапа ----
 def home_page():
-    steps = "".join(f'<li><b>{k}</b>{t}</li>' for k, t in enumerate(("Отметь предметы ЕГЭ", "Посмотри, на какие направления они подходят", "Сравни свои баллы с порогами", "Узнай, чему там учат"), 1))
-    body = (f'<section class="hero wrap"><p class="kicker">{E(INST)} {E(UNI)}</p><h1>Куда поступить с твоими ЕГЭ</h1>'
-            '<p class="lead">Выбери предметы ЕГЭ — узнай, куда можно поступить, какие нужны баллы и чему там учат.</p>'
-            '<p><a class="btn" href="start.html">Начать</a></p>'
-            f'<p><a href="disciplines.html">Сразу к дисциплинам {E(DIR["code"])}</a></p>'
-            f'<ol class="steps" aria-label="Четыре шага">{steps}</ol></section>')
-    return page(f"TeachMap: куда поступить с твоими ЕГЭ · {INST} {UNI}", "Выбери предметы ЕГЭ — узнай, куда можно поступить, какие нужны баллы и чему там учат", body, active="")
+    stages = (("01", "Предметы ЕГЭ", "Отметь, что сдаёшь или планируешь"), ("02", "Направления", "Куда этот набор подходит"),
+              ("03", "Баллы", "Бюджет, целевое, платное"), ("04", "Дисциплины", "Чему там учат простым языком"))
+    body = (f'<div class="wrap"><section class="poster anim"><div><p class="kicker">{E(INST)} · {E(UNI)}</p>'
+            '<h1 class="title"><span>Куда</span><span>поступить?</span></h1>'
+            '<p class="sub">Твой маршрут к будущей профессии начинается здесь.</p>'
+            '<p><a class="btn" href="start.html"><span>Начать подбор ▶</span></a></p>'
+            '<ul class="side" aria-label="Ещё разделы"><li><a href="#how"><i>01</i>Как это работает</a></li>'
+            f'<li><a href="disciplines.html"><i>02</i>Дисциплины {E(DIR["code"])}</a></li><li><a href="about.html"><i>03</i>О проекте</a></li></ul></div>'
+            '<div class="art"><img src="assets/art.svg" alt="" width="560" height="560"></div></section>'
+            '<section class="how" id="how"><h2>Как это <em>работает</em></h2><ol class="stages">'
+            + "".join(f"<li><b>{a}</b><strong>{t}</strong><span>{d}</span></li>" for a, t, d in stages)
+            + '</ol><p class="actions"><a class="btn" href="start.html"><span>Начать подбор ▶</span></a></p></section></div>')
+    return page(f"TeachMap: куда поступить с твоими ЕГЭ · {INST} {UNI}", "Выбери предметы ЕГЭ — узнай, куда можно поступить, какие нужны баллы и чему там учат", body, css=("path.css",))
 
 # ---- путь из четырёх шагов ----
 def path_data():
@@ -156,25 +164,28 @@ def path_data():
     return {"subjects": SUBJECTS["subjects"], "directions": DIRECTIONS, "thresholds": THRESHOLDS, "colleges": COLLEGES,
             "cards_dir": DIR["code"], "jobs": jobs, "jobs_note": JOBS["meta"].get("status", "оценка команды проекта"),
             "samples": [{"s": s, "t": title_of(BY[s]), "b": CARDS[s]["brief"] or CARDS[s]["what"]} for s in samples]}
+STEP_NAMES = ("Предметы ЕГЭ", "Направления", "Баллы", "Дисциплины")
 def start_page():
-    subj = "".join(f'<li><label class="check"><input type="checkbox" name="ege" value="{E(s["id"])}"><span>{E(s["name"])}</span></label></li>' for s in SUBJECTS["subjects"])
-    body = f'''<div class="wrap narrow"><p class="progress" id="prog" aria-live="polite">Шаг 1 из 4</p>
+    subj = "".join(f'<li><label class="tile"><input type="checkbox" name="ege" value="{E(s["id"])}"><svg aria-hidden="true"><use href="assets/icons.svg#i-{E(s["id"])}"/></svg>'
+                   f'<span class="nm">{E(s["name"])}</span><span class="mk" aria-hidden="true"><span>✓</span></span></label></li>' for s in SUBJECTS["subjects"])
+    steps = "".join(f'<li class="{"now" if k == 1 else ""}"><span>{k}</span></li>' for k in range(1, 5))
+    body = f'''<div class="wrap"><div class="mission"><span class="tag red">Миссия: поступление</span><ol class="steps" id="steps" aria-hidden="true">{steps}</ol>
+<p class="stage-name" id="prog" aria-live="polite">Этап 01 / 04 · {STEP_NAMES[0]}</p></div>
 <noscript><p class="note">Для подбора направления нужен включённый JavaScript. Без него можно сразу открыть <a href="disciplines.html">дисциплины {E(DIR["code"])}</a> или прочитать <a href="about.html">о проекте</a>.</p></noscript>
-<h1 class="vh">Подобрать направление по ЕГЭ</h1><section class="step" id="s1" aria-labelledby="h1"><h2 class="sh" id="h1" tabindex="-1">Какие ЕГЭ ты сдаёшь?</h2>
-<p class="hint">Выбери те, которые сдаёшь или планируешь.</p>
-<fieldset class="subjects"><legend class="vh">Предметы ЕГЭ</legend><ul class="checks">{subj}</ul></fieldset>
-<p class="err" id="e1" role="alert" hidden>Отметь хотя бы один предмет.</p>
-<p class="actions"><button type="button" class="btn" data-go="2">Показать направления</button></p></section>
-<section class="step" id="s2" aria-labelledby="h2" hidden><h2 class="sh" id="h2" tabindex="-1">Куда можно поступить</h2>
-<p class="hint">Направления: {E(INST)}, {E(UNI)}. Сравниваем с твоим набором ЕГЭ.</p><div id="dirs"></div>
-<p class="actions"><button type="button" class="btn-o" data-back>Назад</button></p></section>
-<section class="step" id="s3" aria-labelledby="h3" hidden><h2 class="sh" id="h3" tabindex="-1">Сколько нужно баллов</h2><div id="thr"></div>
-<p class="actions"><button type="button" class="btn-o" data-back>Назад</button><button type="button" class="btn" data-go="4">Чему там учат</button></p></section>
-<section class="step" id="s4" aria-labelledby="h4" hidden><h2 class="sh" id="h4" tabindex="-1">Чему там учат</h2><div id="cards"></div>
-<p class="actions"><button type="button" class="btn-o" data-back>Назад</button></p>
+<h1 class="vh">Подобрать направление по ЕГЭ</h1>
+<section class="step" id="s1" aria-labelledby="h1"><h2 class="scene-h" id="h1" tabindex="-1">Какие ЕГЭ <em>ты сдаёшь?</em></h2>
+<p class="hint">Выбери те, которые сдаёшь или планируешь. Порядок не важен.</p>
+<fieldset class="subjects"><legend class="vh">Предметы ЕГЭ</legend><ul class="tiles">{subj}</ul></fieldset>
+<p class="err" id="e1" role="alert" hidden>Отметь хотя бы один предмет.</p></section>
+<section class="step" id="s2" aria-labelledby="h2" hidden><h2 class="scene-h" id="h2" tabindex="-1">Куда можно <em>поступить</em></h2>
+<p class="hint">Направления: {E(INST)}, {E(UNI)}. Сравниваем с твоим набором ЕГЭ.</p><div class="dirs-grid"><div id="dirs"></div><aside class="dark loadout" id="load"></aside></div></section>
+<section class="step" id="s3" aria-labelledby="h3" hidden><h2 class="scene-h" id="h3" tabindex="-1">Сколько нужно <em>баллов</em></h2><div id="thr"></div></section>
+<section class="step" id="s4" aria-labelledby="h4" hidden><h2 class="scene-h" id="h4" tabindex="-1">Чему там <em>учат</em></h2><div id="cards"></div>
 <p class="aside">Участвуешь в испытаниях сайта? <a href="reflection.html">Ответь на 6 вопросов</a>. Хочешь сохранить результат — <a href="register.html">зарегистрируйся</a>.</p></section></div>
+<div class="bar-bottom" id="bar"><div class="wrap"><button type="button" class="back" data-back>◀ Назад</button><p class="count" id="cnt" aria-live="polite">Выбрано <b>0</b></p>
+<button type="button" class="btn" id="next"><span>Направления ▶</span></button></div></div>
 <script type="application/json" id="pd">{json.dumps(path_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>'''
-    return page("Подобрать направление по ЕГЭ · TeachMap", "Четыре шага: предметы ЕГЭ, направления, пороги баллов, дисциплины", body, active="start", scripts=("start.js",))
+    return page("Подобрать направление по ЕГЭ · TeachMap", "Четыре этапа: предметы ЕГЭ, направления, пороги баллов, дисциплины", body, active="start", scripts=("start.js",), css=("path.css",))
 
 # ---- список дисциплин ----
 def disciplines_page():
@@ -373,12 +384,12 @@ def redirect_page(to):
 def build():
     if OUT.exists(): shutil.rmtree(OUT)
     (OUT / "d").mkdir(parents=True); (OUT / "assets" / "fonts").mkdir(parents=True)
-    for f in ASSETS + ("logo-icon.svg",):
+    for f in ASSETS + ("logo-icon.svg", "icons.svg", "art.svg"):
         src = ROOT / "assets" / f
         if not src.exists(): continue
         t = src.read_text(encoding="utf-8")
         (OUT / "assets" / f).write_text(min_css(t) if f.endswith(".css") else min_js(t) if f.endswith(".js") else t, encoding="utf-8")
-    for f in ("montserrat-core.woff2", "montserrat-ext.woff2", "OFL-montserrat.txt"): shutil.copy(ROOT / "assets/fonts" / f, OUT / "assets/fonts" / f)
+    for f in ("montserrat-core.woff2", "montserrat-ext.woff2", "OFL-montserrat.txt", "oswald-cyrillic.woff2", "oswald-latin.woff2", "OFL-oswald.txt"): shutil.copy(ROOT / "assets/fonts" / f, OUT / "assets/fonts" / f)
     pages = {"index.html": home_page(), "start.html": start_page(), "disciplines.html": disciplines_page(), "about.html": about_page(),
              "register.html": register_page(), "reflection.html": reflection_page(), "404.html": notfound_page()}
     if FEEDBACK_URL: pages["feedback.html"] = feedback_page()
