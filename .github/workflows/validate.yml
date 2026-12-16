@@ -22,3 +22,16 @@ jobs:
         run: python tools/check_site.py
       - name: Check source data
         run: python tools/check_data.py
+      - name: Package PR preview
+        if: success()
+        run: |
+          cd site
+          zip -qr ../teachmap-pr-preview.zip .
+      - name: Upload PR preview artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: teachmap-pr-preview
+          path: teachmap-pr-preview.zip
+          if-no-files-found: error
+          retention-days: 14
