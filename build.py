@@ -143,19 +143,28 @@ def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noind
 
 # ---- главная: постер «Куда поступить?», 4 этапа ----
 def home_page():
-    stages = (("01", "Предметы ЕГЭ", "Отметь, что сдаёшь или планируешь"), ("02", "Направления", "Куда этот набор подходит"),
-              ("03", "Баллы", "Бюджет, целевое, платное"), ("04", "Дисциплины", "Чему там учат простым языком"))
-    body = (f'<div class="wrap"><section class="poster anim"><div><p class="kicker">{E(INST)} · {E(UNI)}</p>'
-            '<h1 class="title"><span>Куда</span><span>поступить?</span></h1>'
-            '<p class="sub">Твой маршрут к будущей профессии начинается здесь.</p>'
-            '<p><a class="btn" href="start.html"><span>Начать подбор ▶</span></a></p>'
-            '<ul class="side" aria-label="Ещё разделы"><li><a href="#how"><i>01</i>Как это работает</a></li>'
-            f'<li><a href="disciplines.html"><i>02</i>Дисциплины {E(DIR["code"])}</a></li><li><a href="about.html"><i>03</i>О проекте</a></li></ul></div>'
-            '<div class="art"><img src="assets/art.svg" alt="" width="560" height="560"></div></section>'
-            '<section class="how" id="how"><h2>Как это <em>работает</em></h2><ol class="stages">'
-            + "".join(f"<li><b>{a}</b><strong>{t}</strong><span>{d}</span></li>" for a, t, d in stages)
-            + '</ol><p class="actions"><a class="btn" href="start.html"><span>Начать подбор ▶</span></a></p></section></div>')
-    return page(f"TeachMap: куда поступить с твоими ЕГЭ · {INST} {UNI}", "Выбери предметы ЕГЭ — узнай, куда можно поступить, какие нужны баллы и чему там учат", body, css=("path.css",))
+    """Игровой навигационный хаб TeachMap."""
+    body = (
+        '<div class="wrap hub-wrap"><section class="hub-hero anim">'
+        '<div class="hub-copy"><p class="hub-overline">FEFU / STUDY INTEL <i>СИСТЕМА НАВИГАЦИИ · 2026</i></p>'
+        '<p class="hub-stamp">ТВОЁ БУДУЩЕЕ — НЕ СЛУЧАЙНЫЙ ВЫБОР</p>'
+        '<h1 class="hub-title"><span>ВЫБЕРИ</span><span>СВОЙ</span><em>МАРШРУТ.</em></h1>'
+        '<p class="hub-lead">Сначала предметы ЕГЭ. Затем направления. Потом — карта того, чему учат в университете.</p>'
+        '<div class="hub-signal"><i></i>СИСТЕМА ГОТОВА К ИССЛЕДОВАНИЮ <b>TM—01</b></div></div>'
+        '<div class="hub-visual" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>'
+        '<div class="hub-core"><span>TM</span><b>MAP</b><i>YOUR NEXT MOVE</i></div><span class="orbit-label label-a">01 / CHOOSE</span><span class="orbit-label label-b">02 / EXPLORE</span></div>'
+        '<div class="hub-index">SCROLL TO SELECT <b>↓</b> 01—03</div></section>'
+        '<section class="hub-doors"><div class="hub-section-head"><p>SELECT YOUR DESTINATION / 01</p><h2>КУДА <em>ОТПРАВИМСЯ?</em></h2></div>'
+        '<div class="hub-door-grid">'
+        '<a class="hub-door door-red" href="start.html"><span class="door-no">01 / ACCESS</span><b>НАЧАТЬ ПУТЬ</b><span class="door-desc">Выбери ЕГЭ и посмотри, какие направления тебе доступны.</span><span class="door-go">ОТКРЫТЬ МАРШРУТ ↗</span></a>'
+        '<a class="hub-door door-light" href="academic-map.html"><span class="door-no">02 / ACCESS</span><b>ЗАГЛЯНУТЬ ВНУТРЬ</b><span class="door-desc">Исследуй связи между дисциплинами на интерактивной карте.</span><span class="door-go">ВОЙТИ В КАРТУ ↗</span></a>'
+        '<a class="hub-door door-dark" href="disciplines.html"><span class="door-no">03 / ACCESS</span><b>ИЗУЧИТЬ АРХИВ</b><span class="door-desc">Найди предмет, его темы, нагрузку и примеры заданий.</span><span class="door-go">ОТКРЫТЬ КАТАЛОГ ↗</span></a>'
+        '</div></section><section class="hub-console"><div class="console-label">PROJECT DATA</div>'
+        f'<div><b>{len(ITEMS)}</b><span>ДИСЦИПЛИН В КАТАЛОГЕ</span></div>'
+        f'<div><b>{len(SUBJECTS["subjects"])}</b><span>ПРЕДМЕТОВ ЕГЭ ДЛЯ ПОДБОРА</span></div>'
+        '<p>Исследовательский проект. Сведения о поступлении и статусах данных — в описании источников.</p><a href="about.html">КАК РАБОТАЕТ TEACHMAP ↗</a></section></div>'
+    )
+    return page(f"TeachMap — интерактивная навигация · {INST}", "Исследуй направления поступления, карту дисциплин и учебную программу", body, css=("path.css",))
 
 # ---- путь из четырёх шагов ----
 def path_data():
