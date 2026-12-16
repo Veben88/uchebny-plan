@@ -75,3 +75,38 @@ blockquote footer{border:0;background:none;padding:0;color:var(--grey);font-size
  .drow small{grid-column:1;grid-row:auto;justify-self:start}
  .dhead h1{font-style:normal}
 }
+
+
+/* ---- compact academic relationship map ---- */
+.network-mini{margin:0 0 16px;padding:18px 18px 16px;border-top:3px solid var(--red)}
+.net-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;font-size:.78rem;color:var(--steel)}
+.net-legend span{display:inline-flex;align-items:center;gap:7px}
+.net-legend i{width:9px;height:9px;display:inline-block;transform:rotate(45deg);background:var(--steel)}
+.net-legend i.need{background:var(--red)}
+.net-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.9fr) minmax(0,1fr);gap:10px;align-items:center}
+.net-column{display:grid;align-content:center;gap:7px;min-width:0}
+.net-column h3{font-size:.76rem;letter-spacing:.08em;color:var(--steel);margin:0 0 3px}
+.net-node{position:relative;display:grid;gap:3px;min-height:58px;padding:8px 10px;background:var(--ink);color:var(--paper);text-decoration:none;border-left:3px solid var(--steel);transition:transform 180ms var(--ease),background 180ms var(--ease)}
+.net-node.incoming{border-left-color:var(--red)}
+.net-node.outgoing{border-left-color:var(--steel)}
+.net-node:hover{background:var(--panel-2);transform:translateY(-2px)}
+.net-node b{font-size:.78rem;line-height:1.25}
+.net-node small,.net-kind{font-size:.68rem;color:var(--steel)}
+.net-kind{text-transform:uppercase;letter-spacing:.06em}
+.net-center{position:relative;display:grid;align-items:center;min-width:0}
+.net-center::before,.net-center::after{content:"";position:absolute;top:50%;width:18px;height:2px;background:var(--red);opacity:.8}
+.net-center::before{left:-14px}.net-center::after{right:-14px}
+.net-current{display:grid;gap:7px;padding:14px 10px;background:var(--red);color:white;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);text-align:center}
+.net-current span{font-size:.62rem;letter-spacing:.08em}
+.net-current b{font:700 .95rem/1.15 var(--hd);text-transform:uppercase}
+.net-current small{font-size:.7rem}
+.net-more,.net-empty{font-size:.75rem;color:var(--steel);margin:2px 0}
+.net-note{margin:12px 0 0;padding-top:9px;border-top:1px solid var(--panel-2);font-size:.72rem;color:var(--steel)}
+@media(max-width:760px){
+ .net-grid{grid-template-columns:1fr;gap:9px}
+ .net-column h3{margin-top:4px}
+ .net-center{grid-row:1}
+ .net-center::before,.net-center::after{display:none}
+ .net-current{max-width:none}
+ .net-node{min-height:48px}
+}
