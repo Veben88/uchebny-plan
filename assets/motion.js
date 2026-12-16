@@ -62,7 +62,7 @@
   }
 
   /* True perspective tilt on information planes, never on form controls. */
-  var tiltSelector = '.target .paper,.big,.drow a,.samples a,.net-node,.dmain .paper,.dside .dark';
+  var tiltSelector = '.target .paper,.big,.drow a,.samples a,.net-node,.map-node,.dmain .paper,.dside .dark';
   function bindTilt(scope) {
     var cards = [];
     if (scope.nodeType === 1 && scope.matches && scope.matches(tiltSelector)) cards.push(scope);
