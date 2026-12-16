@@ -257,14 +257,16 @@ def links_block(slug):
             out.append(f'<p class="net-more">Ещё связей: {len(items) - 4}</p>')
         return "".join(out)
     center = f'<div class="net-current"><span>ТЕКУЩАЯ ДИСЦИПЛИНА</span><b>{E(title_of(BY[slug]))}</b><small>{E(str(BY[slug]["sem"]))} семестр</small></div>'
+    up_html = nodes(up, "incoming") or '<p class="net-empty">Связи не указаны</p>'
+    dn_html = nodes(dn, "outgoing") or '<p class="net-empty">Связи не указаны</p>'
     return (
         '<section class="dark network-mini"><h2>Карта связей</h2>'
         '<p class="muted">Как эта дисциплина связана с другими предметами учебного плана.</p>'
         '<div class="net-legend"><span><i class="need"></i>Нужен как основа</span><span><i class="helps"></i>Помогает</span></div>'
         '<div class="net-grid">'
-        f'<div class="net-column"><h3>ОПИРАЕТСЯ НА</h3>{nodes(up, "incoming") or "<p class=\\"net-empty\\">Связи не указаны</p>"}</div>'
+        f'<div class="net-column"><h3>ОПИРАЕТСЯ НА</h3>{up_html}</div>'
         f'<div class="net-center">{center}</div>'
-        f'<div class="net-column"><h3>ПОМОГАЕТ ИЗУЧАТЬ</h3>{nodes(dn, "outgoing") or "<p class=\\"net-empty\\">Связи не указаны</p>"}</div>'
+        f'<div class="net-column"><h3>ПОМОГАЕТ ИЗУЧАТЬ</h3>{dn_html}</div>'
         '</div><p class="net-note">Связи предложены командой проекта по содержанию дисциплин; это не официальные пререквизиты учебного плана.</p></section>'
     )
 
