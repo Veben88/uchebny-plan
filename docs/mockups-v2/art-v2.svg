@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<!-- TeachMap × P5 2.0: «карта миссии» — собственная иллюстрация (досье, маршрут из 4 этапов, цель). -->
+<defs>
+<pattern id="ht" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.1" fill="#D71920"/></pattern>
+<pattern id="hw" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.5" fill="#F5F3F0" opacity=".5"/></pattern>
+<linearGradient id="fade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="m1"><rect width="600" height="600" fill="url(#fade)"/></mask>
+</defs>
+<!-- осколки сцены -->
+<polygon points="70,40 560,0 600,420 130,520" fill="#24242B"/>
+<polygon points="70,40 560,0 600,420 130,520" fill="url(#hw)" mask="url(#m1)"/>
+<polygon points="0,360 600,170 600,250 0,450" fill="#D71920"/>
+<polygon points="0,450 600,250 600,268 0,470" fill="#101014"/>
+<!-- досье -->
+<g transform="rotate(-8 230 330)">
+ <polygon points="110,200 330,200 352,222 352,470 110,470" fill="#F5F3F0"/>
+ <polygon points="110,200 220,200 220,226 110,226" fill="#101014"/>
+ <rect x="132" y="250" width="160" height="34" fill="#101014"/>
+ <rect x="132" y="300" width="190" height="9" fill="#4B4C55"/>
+ <rect x="132" y="318" width="170" height="9" fill="#4B4C55"/>
+ <rect x="132" y="336" width="180" height="9" fill="#4B4C55"/>
+ <rect x="132" y="372" width="54" height="54" fill="#101014"/>
+ <rect x="196" y="372" width="54" height="54" fill="#D71920"/>
+ <rect x="260" y="372" width="54" height="54" fill="none" stroke="#101014" stroke-width="4"/>
+ <rect x="236" y="430" width="100" height="30" fill="none" stroke="#D71920" stroke-width="5" transform="rotate(-6 286 445)"/>
+</g>
+<!-- вспышка и цель -->
+<polygon points="470,40 492,112 560,82 520,146 590,176 514,190 534,262 474,214 430,272 432,198 360,186 424,150 392,86 452,118" fill="#F5F3F0"/>
+<polygon points="470,72 486,124 534,104 506,150 556,170 502,180 516,230 474,196 442,236 444,186 392,178 438,152 416,104 458,126" fill="#D71920"/>
+<circle cx="474" cy="160" r="40" fill="none" stroke="#101014" stroke-width="7"/>
+<circle cx="474" cy="160" r="18" fill="#101014"/>
+<path d="M474 98 V128 M474 192 V222 M412 160 H442 M506 160 H536" stroke="#101014" stroke-width="7"/>
+<!-- маршрут из 4 этапов -->
+<path d="M60 560 L190 520 L250 560 L380 470 L420 230" fill="none" stroke="#F5F3F0" stroke-width="7" stroke-dasharray="18 12"/>
+<g font-family="Oswald,Arial Narrow,sans-serif" font-weight="700" font-size="22" text-anchor="middle">
+ <g transform="translate(60 560)"><rect x="-22" y="-22" width="44" height="44" fill="#D71920" stroke="#F5F3F0" stroke-width="4" transform="rotate(45)"/><text y="8" fill="#F5F3F0">1</text></g>
+ <g transform="translate(190 520)"><rect x="-22" y="-22" width="44" height="44" fill="#101014" stroke="#F5F3F0" stroke-width="4" transform="rotate(45)"/><text y="8" fill="#F5F3F0">2</text></g>
+ <g transform="translate(250 560)"><rect x="-22" y="-22" width="44" height="44" fill="#101014" stroke="#F5F3F0" stroke-width="4" transform="rotate(45)"/><text y="8" fill="#F5F3F0">3</text></g>
+ <g transform="translate(380 470)"><rect x="-22" y="-22" width="44" height="44" fill="#101014" stroke="#F5F3F0" stroke-width="4" transform="rotate(45)"/><text y="8" fill="#F5F3F0">4</text></g>
+</g>
+<!-- полутон в углу -->
+<polygon points="430,330 600,300 600,600 380,600" fill="url(#ht)" opacity=".85"/>
+<polygon points="0,0 120,0 0,140" fill="#D71920"/>
+</svg>
