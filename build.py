@@ -316,8 +316,11 @@ def disc_page(it):
     s = it["slug"]; c = CARDS[s]; st = c["status"]; name = title_of(it)
     what = c["what"] or c["brief"]; learn = blist(c["learn"]); th = tlist(c["themes"])
     meta = [sem_words(it["sem"]), hours_words(it)] + ([E(controls_words(it["controls"]))] if it["controls"] else [])
-    head = (f'<p class="crumbs"><a class="back" href="../disciplines.html">◀ Дисциплины {E(DIR["code"])}</a></p><div class="dhead"><span class="tag red">{E(it["idx"])}</span>'
-            f'<h1>{E(name)}</h1><ul class="dmeta">{"".join(f"<li>{m}</li>" for m in meta)}<li class="st">{E(STATUS[st].split(":")[0])}</li></ul></div>')
+    head = (f'<p class="crumbs"><a class="back" href="../disciplines.html">◀ Вернуться в архив</a><span class="dossier-sector">SECTOR 03 / SUBJECT FILE</span></p>'
+            f'<header class="dhead dossier-hero"><div class="dossier-index"><span>DISCIPLINE</span><b>{E(it["idx"])}</b><i>TM / {E(DIR["code"])}</i></div>'
+            f'<div class="dossier-title"><p class="kicker">АКАДЕМИЧЕСКОЕ ДОСЬЕ · {E(sem_words(it["sem"]))}</p><h1>{E(name)}</h1>'
+            f'<ul class="dmeta">{"".join(f"<li>{m}</li>" for m in meta)}<li class="st">{E(STATUS[st].split(":")[0])}</li></ul></div>'
+            f'<div class="dossier-seal" aria-hidden="true"><b>TM</b><span>KNOWLEDGE<br>ARCHIVE</span><i>03—{E(it["idx"])}</i></div></header>')
     main = [f'<section class="paper"><h2>Что это</h2><p>{E(what)}</p></section>' if what else '<section class="paper"><h2>Что это</h2><p class="muted">Описание этой дисциплины готовится. Нагрузка — из учебного плана.</p></section>']
     if learn: main.append(f'<section class="paper"><h2>Чему научишься</h2><ul>{"".join(f"<li>{E(x)}</li>" for x in learn)}</ul></section>')
     if c["why"]: main.append(f'<section class="paper"><h2>Зачем в профессии</h2><p>{E(c["why"])}</p></section>')
@@ -332,8 +335,8 @@ def disc_page(it):
     side = [load_block(it), links_block(s), f'<section class="dark"><h2>Источник и статус</h2>{chk}</section>']
     if FEEDBACK_URL: side.append(f'<section class="fb" id="fb" data-slug="{s}"></section><p class="err-link"><a href="../feedback.html?d={s}">Сообщить об ошибке</a></p>')
     elif CONTACT: side.append(f'<p>Нашли ошибку? Напишите: {E(CONTACT)}</p>')
-    body = (f'<article class="wrap disc" data-slug="{s}">{head}<div class="dossier"><div class="dmain">{"".join(main)}</div>'
-            f'<aside class="dside" aria-label="Нагрузка, связи и сверка">{"".join(x for x in side if x)}</aside></div></article>')
+    body = (f'<article class="wrap disc dossier-page" data-slug="{s}">{head}<div class="dossier"><div class="dmain"><div class="dossier-column-label"><span>01 / INTEL</span><b>ПРОФИЛЬ ДИСЦИПЛИНЫ</b></div>{"".join(main)}</div>'
+            f'<aside class="dside" aria-label="Нагрузка, связи и сверка"><div class="dossier-column-label"><span>02 / STATUS</span><b>ПАРАМЕТРЫ</b></div>{"".join(x for x in side if x)}</aside></div></article>')
     extra = (f'<meta name="ratings-url" content="{E(RATINGS_URL)}">' if RATINGS_URL else "") + (f'<meta name="feedback-url" content="{E(FEEDBACK_URL)}"><meta name="feedback-page" content="../feedback.html">' if FEEDBACK_URL else "")
     scripts = (("live.js",) if RATINGS_URL else ()) + (("feedback.js",) if FEEDBACK_URL else ())
     return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra, css=("disc.css",))
