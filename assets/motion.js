@@ -44,11 +44,15 @@
       poster.style.setProperty('--pointer-y', ((y + .5) * 100).toFixed(1) + '%');
       poster.style.setProperty('--parallax-x', (x * -10).toFixed(1) + 'px');
       poster.style.setProperty('--parallax-y', (y * -10).toFixed(1) + 'px');
+      poster.style.setProperty('--bg-parallax-x', (x * 4.5).toFixed(1) + 'px');
+      poster.style.setProperty('--bg-parallax-y', (y * 4.5).toFixed(1) + 'px');
+      poster.style.setProperty('--slash-parallax-x', (x * -2.5).toFixed(1) + 'px');
+      poster.style.setProperty('--slash-parallax-y', (y * -2.5).toFixed(1) + 'px');
       var art = poster.querySelector('.art');
       if (art) art.style.setProperty('--art-depth', (x * 3).toFixed(2) + 'deg');
     }, { passive: true });
     poster.addEventListener('pointerleave', function () {
-      ['--pointer-x','--pointer-y','--parallax-x','--parallax-y'].forEach(function (key) { poster.style.removeProperty(key); });
+      ['--pointer-x','--pointer-y','--parallax-x','--parallax-y','--bg-parallax-x','--bg-parallax-y','--slash-parallax-x','--slash-parallax-y'].forEach(function (key) { poster.style.removeProperty(key); });
       var art = poster.querySelector('.art');
       if (art) art.style.removeProperty('--art-depth');
     }, { passive: true });
