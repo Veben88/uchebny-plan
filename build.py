@@ -245,10 +245,29 @@ def students_block(slug, c):
 def links_block(slug):
     up, dn = links_of(slug)
     if not (up or dn): return ""
-    li = lambda lst: "".join(f'<li><a href="{s}.html">{E(title_of(BY[s]))}</a><span class="tagk">{LT[t]}</span><br><small>{E(str(BY[s]["sem"]))} сем. · {E(w)}</small></li>' for s, t, w in lst)
-    return ('<section class="dark"><h2>До и после</h2>' + (f'<p class="muted">Опирается на:</p><ul class="ll">{li(up)}</ul>' if up else "")
-            + (f'<p class="muted">Пригодится для:</p><ul class="ll">{li(dn)}</ul>' if dn else "")
-            + '<p class="muted">«Нужен» — без этого предмета трудно начать, «помогает» — полезная опора. Связи предложены командой проекта по содержанию предметов; это не официальные требования учебного плана.</p></section>')
+    def nodes(items, side):
+        out = []
+        for s, typ, why in items[:4]:
+            out.append(
+                f'<a class="net-node {side}" href="{s}.html" title="{E(why)}">'
+                f'<span class="net-kind">{LT[typ]}</span><b>{E(title_of(BY[s]))}</b>'
+                f'<small>{E(str(BY[s]["sem"]))} семестр</small></a>'
+            )
+        if len(items) > 4:
+            out.append(f'<p class="net-more">Ещё связей: {len(items) - 4}</p>')
+        return "".join(out)
+    center = f'<div class="net-current"><span>ТЕКУЩАЯ ДИСЦИПЛИНА</span><b>{E(title_of(BY[slug]))}</b><small>{E(str(BY[slug]["sem"]))} семестр</small></div>'
+    return (
+        '<section class="dark network-mini"><h2>Карта связей</h2>'
+        '<p class="muted">Как эта дисциплина связана с другими предметами учебного плана.</p>'
+        '<div class="net-legend"><span><i class="need"></i>Нужен как основа</span><span><i class="helps"></i>Помогает</span></div>'
+        '<div class="net-grid">'
+        f'<div class="net-column"><h3>ОПИРАЕТСЯ НА</h3>{nodes(up, "incoming") or "<p class=\\"net-empty\\">Связи не указаны</p>"}</div>'
+        f'<div class="net-center">{center}</div>'
+        f'<div class="net-column"><h3>ПОМОГАЕТ ИЗУЧАТЬ</h3>{nodes(dn, "outgoing") or "<p class=\\"net-empty\\">Связи не указаны</p>"}</div>'
+        '</div><p class="net-note">Связи предложены командой проекта по содержанию дисциплин; это не официальные пререквизиты учебного плана.</p></section>'
+    )
+
 def disc_page(it):
     """Досье дисциплины: шапка (код, название, семестр, нагрузка, статус), основная колонка (описание, назначение, значение для профессии,
     темы, пример задания, отзывы), боковая (нагрузка, «до и после», источник и статус сверки, «Стало ли понятнее?»)."""
