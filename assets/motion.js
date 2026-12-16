@@ -56,27 +56,39 @@
 
   /* True perspective tilt on information planes, never on form controls. */
   var tiltSelector = '.target .paper,.big,.drow a,.samples a,.net-node,.dmain .paper,.dside .dark';
-  var tiltCards = Array.prototype.slice.call(document.querySelectorAll(tiltSelector));
-  tiltCards.forEach(function (card) {
-    card.classList.add('tilt-card');
-    card.addEventListener('pointermove', function (event) {
-      var rect = card.getBoundingClientRect();
-      var px = (event.clientX - rect.left) / rect.width;
-      var py = (event.clientY - rect.top) / rect.height;
-      var rx = (0.5 - py) * 5;
-      var ry = (px - 0.5) * 6;
-      card.style.setProperty('--tilt-x', rx.toFixed(2) + 'deg');
-      card.style.setProperty('--tilt-y', ry.toFixed(2) + 'deg');
-      card.style.setProperty('--shine-x', (px * 100).toFixed(1) + '%');
-      card.style.setProperty('--shine-y', (py * 100).toFixed(1) + '%');
-      card.classList.add('is-tilting');
-    }, { passive: true });
-    card.addEventListener('pointerleave', function () {
-      card.style.removeProperty('--tilt-x');
-      card.style.removeProperty('--tilt-y');
-      card.style.removeProperty('--shine-x');
-      card.style.removeProperty('--shine-y');
-      card.classList.remove('is-tilting');
-    }, { passive: true });
-  });
+  function bindTilt(scope) {
+    var cards = [];
+    if (scope.nodeType === 1 && scope.matches && scope.matches(tiltSelector)) cards.push(scope);
+    if (scope.querySelectorAll) cards = cards.concat(Array.prototype.slice.call(scope.querySelectorAll(tiltSelector)));
+    cards.forEach(function (card) {
+      if (card.dataset.tiltBound) return;
+      card.dataset.tiltBound = '1';
+      card.classList.add('tilt-card');
+      card.addEventListener('pointermove', function (event) {
+        var rect = card.getBoundingClientRect();
+        var px = (event.clientX - rect.left) / rect.width;
+        var py = (event.clientY - rect.top) / rect.height;
+        card.style.setProperty('--tilt-x', ((0.5 - py) * 5).toFixed(2) + 'deg');
+        card.style.setProperty('--tilt-y', ((px - 0.5) * 6).toFixed(2) + 'deg');
+        card.style.setProperty('--shine-x', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--shine-y', (py * 100).toFixed(1) + '%');
+        card.classList.add('is-tilting');
+      }, { passive: true });
+      card.addEventListener('pointerleave', function () {
+        ['--tilt-x','--tilt-y','--shine-x','--shine-y'].forEach(function (key) { card.style.removeProperty(key); });
+        card.classList.remove('is-tilting');
+      }, { passive: true });
+    });
+  }
+  bindTilt(document);
+  if ('MutationObserver' in window) {
+    var tiltObserver = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        Array.prototype.forEach.call(record.addedNodes, function (node) {
+          if (node.nodeType === 1) bindTilt(node);
+        });
+      });
+    });
+    tiltObserver.observe(document.body, { childList: true, subtree: true });
+  }
 })();
