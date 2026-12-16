@@ -149,3 +149,25 @@ details[open]{padding-bottom:14px}
  .planb{grid-template-columns:1fr;transform:none}.planb>.hd{grid-row:auto}
  .samples{grid-template-columns:1fr}
 }
+
+
+/* ---- scene composition refresh ---- */
+.poster{min-height:min(820px,calc(100svh - 67px));}
+.poster>div:first-child{position:relative;z-index:1}
+.poster .kicker{display:flex;align-items:center;gap:12px}
+.poster .kicker::before{content:"";display:inline-block;width:28px;height:4px;background:var(--red)}
+.title{max-width:8ch}
+.title span{position:relative}
+.title span:nth-child(2)::after{content:"";position:absolute;right:-14px;top:-10px;width:18px;height:18px;background:var(--paper);transform:rotate(45deg)}
+.sub{max-width:28em;line-height:1.55}
+.side{border-left:1px solid rgba(245,243,240,.22);padding-left:12px}
+.side a{font-size:clamp(1.05rem,2vw,1.35rem)}
+.stages li{min-height:184px}
+.stages b{font-size:clamp(2.4rem,4vw,3rem)}
+@media(max-width:760px){
+ .poster{min-height:0}
+ .title{max-width:none}
+ .title span{max-width:100%}
+ .side{border-left:0;padding-left:0}
+ .stages li{min-height:0}
+}
