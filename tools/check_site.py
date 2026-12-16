@@ -19,7 +19,7 @@ from urllib.parse import urlparse, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "site"
-PAGES = ["index", "start", "disciplines", "about", "register", "reflection", "404"]
+PAGES = ["index", "start", "disciplines", "academic-map", "about", "register", "reflection", "404"]
 REDIRECTS = ["catalog", "plan", "map", "path", "profile", "jobs", "settings", "roadmap"]
 BUDGET = {"css": 40 * 1024, "js": 60 * 1024, "index": 100 * 1024, "disc": 40 * 1024}
 BANNED = [r"платформ", r"(проверен|утвержд[её]н)[а-я]*\s+преподавател"]
@@ -81,7 +81,7 @@ def main():
             if not (pg.parent / p.redirect).exists(): errs.append(f"{rel}: перенаправление на несуществующую {p.redirect}")
             continue
         if p.h1 != 1: errs.append(f"{rel}: заголовков h1 — {p.h1}, нужен один")
-        if p.menu > 3: errs.append(f"{rel}: в верхнем меню {p.menu} пунктов, нужно не больше 3")
+        if p.menu > 4: errs.append(f"{rel}: в верхнем меню {p.menu} пунктов, нужно не больше 4")
         if p.noalt: errs.append(f"{rel}: картинок без alt — {p.noalt}")
         txt = " ".join(p.text) + " " + p.title
         for k, b in enumerate(BANNED):
