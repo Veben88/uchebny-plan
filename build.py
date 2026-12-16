@@ -112,10 +112,10 @@ def min_css(src):
     return ''.join(out).strip()
 def min_js(src):
     return '\n'.join(l for l in (x.strip() for x in src.splitlines()) if l and not l.startswith('//')) + '\n'
-ASSETS = ("style.css", "path.css", "disc.css", "forms.css", "app.js", "start.js", "list.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
+ASSETS = ("style.css", "path.css", "disc.css", "map.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "map.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
 ASSET_V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ASSETS if (ROOT / "assets" / f).exists())).hexdigest()[:8]
 
-NAV = (("start", "start.html", "Подбор"), ("disc", "disciplines.html", "Дисциплины"), ("about", "about.html", "О проекте"))
+NAV = (("start", "start.html", "Маршрут"), ("map", "academic-map.html", "Атлас"), ("disc", "disciplines.html", "Архив"), ("about", "about.html", "Данные"))
 def header(b, active):
     items = "".join(f'<li><a href="{b}{h}"{" aria-current=page" if k == active else ""}><i>0{n}</i>{E(t)}</a></li>' for n, (k, h, t) in enumerate(NAV, 1))
     return (f'<header class="top"><div class="wrap"><a class="logo" href="{b}index.html" aria-label="TeachMap — на главную"><b>TEACH</b><i>MAP</i></a>'
@@ -131,7 +131,7 @@ def footer(b):
 def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noindex=False, css=()):
     b = "../" * depth
     metas = "".join(f'<meta name="{n}" content="{E(v)}">' for n, v in (("tm-metrics", METRICS_URL), ("tm-reg", REG_URL)) if v)
-    js = "".join(f'<script src="{b}assets/{s}?v={ASSET_V}" defer></script>' for s in ("app.js",) + tuple(scripts))
+    js = "".join(f'<script src="{b}assets/{s}?v={ASSET_V}" defer></script>' for s in ("app.js", "motion.js") + tuple(scripts))
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(title)}</title><meta name="description" content="{E(desc)}">' + ('<meta name="robots" content="noindex">' if noindex else "")
             + f'<meta name="theme-color" content="#101014"><link rel="icon" type="image/svg+xml" href="{b}assets/logo-icon.svg">'
@@ -143,19 +143,28 @@ def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noind
 
 # ---- главная: постер «Куда поступить?», 4 этапа ----
 def home_page():
-    stages = (("01", "Предметы ЕГЭ", "Отметь, что сдаёшь или планируешь"), ("02", "Направления", "Куда этот набор подходит"),
-              ("03", "Баллы", "Бюджет, целевое, платное"), ("04", "Дисциплины", "Чему там учат простым языком"))
-    body = (f'<div class="wrap"><section class="poster anim"><div><p class="kicker">{E(INST)} · {E(UNI)}</p>'
-            '<h1 class="title"><span>Куда</span><span>поступить?</span></h1>'
-            '<p class="sub">Твой маршрут к будущей профессии начинается здесь.</p>'
-            '<p><a class="btn" href="start.html"><span>Начать подбор ▶</span></a></p>'
-            '<ul class="side" aria-label="Ещё разделы"><li><a href="#how"><i>01</i>Как это работает</a></li>'
-            f'<li><a href="disciplines.html"><i>02</i>Дисциплины {E(DIR["code"])}</a></li><li><a href="about.html"><i>03</i>О проекте</a></li></ul></div>'
-            '<div class="art"><img src="assets/art.svg" alt="" width="560" height="560"></div></section>'
-            '<section class="how" id="how"><h2>Как это <em>работает</em></h2><ol class="stages">'
-            + "".join(f"<li><b>{a}</b><strong>{t}</strong><span>{d}</span></li>" for a, t, d in stages)
-            + '</ol><p class="actions"><a class="btn" href="start.html"><span>Начать подбор ▶</span></a></p></section></div>')
-    return page(f"TeachMap: куда поступить с твоими ЕГЭ · {INST} {UNI}", "Выбери предметы ЕГЭ — узнай, куда можно поступить, какие нужны баллы и чему там учат", body, css=("path.css",))
+    """Игровой навигационный хаб TeachMap."""
+    body = (
+        '<div class="wrap hub-wrap"><section class="hub-hero anim">'
+        '<div class="hub-copy"><p class="hub-overline">FEFU / STUDY INTEL <i>СИСТЕМА НАВИГАЦИИ · 2026</i></p>'
+        '<p class="hub-stamp">ТВОЁ БУДУЩЕЕ — НЕ СЛУЧАЙНЫЙ ВЫБОР</p>'
+        '<h1 class="hub-title"><span>ВЫБЕРИ</span><span>СВОЙ</span><em>МАРШРУТ.</em></h1>'
+        '<p class="hub-lead">Сначала предметы ЕГЭ. Затем направления. Потом — карта того, чему учат в университете.</p>'
+        '<div class="hub-signal"><i></i>СИСТЕМА ГОТОВА К ИССЛЕДОВАНИЮ <b>TM—01</b></div></div>'
+        '<div class="hub-visual" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>'
+        '<div class="hub-core"><span>TM</span><b>MAP</b><i>YOUR NEXT MOVE</i></div><span class="orbit-label label-a">01 / CHOOSE</span><span class="orbit-label label-b">02 / EXPLORE</span></div>'
+        '<div class="hub-index">SCROLL TO SELECT <b>↓</b> 01—03</div></section>'
+        '<section class="hub-doors"><div class="hub-section-head"><p>SELECT YOUR DESTINATION / 01</p><h2>КУДА <em>ОТПРАВИМСЯ?</em></h2></div>'
+        '<div class="hub-door-grid">'
+        '<a class="hub-door door-red" href="start.html"><span class="door-no">01 / ACCESS</span><b>НАЧАТЬ ПУТЬ</b><span class="door-desc">Выбери ЕГЭ и посмотри, какие направления тебе доступны.</span><span class="door-go">ОТКРЫТЬ МАРШРУТ ↗</span></a>'
+        '<a class="hub-door door-light" href="academic-map.html"><span class="door-no">02 / ACCESS</span><b>ЗАГЛЯНУТЬ ВНУТРЬ</b><span class="door-desc">Исследуй связи между дисциплинами на интерактивной карте.</span><span class="door-go">ВОЙТИ В КАРТУ ↗</span></a>'
+        '<a class="hub-door door-dark" href="disciplines.html"><span class="door-no">03 / ACCESS</span><b>ИЗУЧИТЬ АРХИВ</b><span class="door-desc">Найди предмет, его темы, нагрузку и примеры заданий.</span><span class="door-go">ОТКРЫТЬ КАТАЛОГ ↗</span></a>'
+        '</div></section><section class="hub-console"><div class="console-label">PROJECT DATA</div>'
+        f'<div><b>{len(ITEMS)}</b><span>ДИСЦИПЛИН В КАТАЛОГЕ</span></div>'
+        f'<div><b>{len(SUBJECTS["subjects"])}</b><span>ПРЕДМЕТОВ ЕГЭ ДЛЯ ПОДБОРА</span></div>'
+        '<p>Исследовательский проект. Сведения о поступлении и статусах данных — в описании источников.</p><a href="about.html">КАК РАБОТАЕТ TEACHMAP ↗</a></section></div>'
+    )
+    return page(f"TeachMap — интерактивная навигация · {INST}", "Исследуй направления поступления, карту дисциплин и учебную программу", body, css=("path.css",))
 
 # ---- путь из четырёх шагов ----
 def path_data():
@@ -206,6 +215,7 @@ def disciplines_page():
     body = f'''<div class="wrap"><p class="kicker" style="margin-top:28px">Учебный план · {E(INST)} {E(UNI)}</p>
 <h1 class="scene-h" style="margin-top:0">Дисциплины <em>{E(DIR["code"])}</em></h1>
 <p class="lead">{E(DIR["name"])}: {len(ITEMS)} дисциплин простым языком, по семестрам. Источник: {E(META["plan"])}.</p>
+<p class="map-entry"><a class="btn-o" href="academic-map.html">Открыть карту связей дисциплин ↗</a></p>
 <div class="filters dark"><label class="vh" for="q">Поиск по дисциплинам</label><input id="q" type="search" placeholder="Найти дисциплину или код" autocomplete="off">
 <label class="vh" for="ty">Тип дисциплины</label><select id="ty">{topt}</select>
 <div class="tabs" role="group" aria-label="Семестр"><span class="tabl" aria-hidden="true">Семестр</span>{tabs}</div>
@@ -213,6 +223,36 @@ def disciplines_page():
 <p class="cnt" id="cnt" aria-live="polite">Показано: {len(ITEMS)} из {len(ITEMS)}</p>
 <ol class="route" id="dl">{groups}</ol><p id="none" class="note" hidden>Ничего не нашлось. Попробуй другое слово или выбери «Все».</p></div>'''
     return page(f"Дисциплины {DIR_LABEL} · TeachMap", f"Все дисциплины направления {DIR_LABEL} {UNI} простым языком: что изучают и какая нагрузка", body, active="disc", scripts=("list.js",), css=("disc.css",))
+
+
+# ---- интерактивная карта академических связей ----
+def academic_map_page():
+    graph = {
+        "nodes": [{"id": i["slug"], "title": title_of(i), "sem": start_sem(i["sem"]), "semester": i["sem"],
+                   "type": i["type"], "idx": i["idx"]} for i in ORDER],
+        "links": [{"from": l["from"], "to": l["to"], "type": l["type"], "why": l["why"]}
+                  for l in LINKS if l.get("from") in BY and l.get("to") in BY]
+    }
+    data = json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    body = f'''<div class="wrap atlas-page">
+<div class="atlas-heading"><div><p class="kicker">СЕКТОР 02 / УЧЕБНЫЙ АТЛАС · {E(INST)} {E(UNI)}</p>
+<h1 class="scene-h">ВНУТРЕННЯЯ <em>СТРУКТУРА.</em></h1>
+<p class="lead">Не список предметов, а система связей. Найди дисциплину и проследи, куда ведут её знания.</p></div>
+<div class="atlas-stamp" aria-hidden="true"><b>TM</b><span>KNOWLEDGE<br>NETWORK</span><i>02—08</i></div></div>
+<div class="atlas-tools dark">
+<label class="atlas-search">Найти дисциплину<input id="map-search" type="search" placeholder="Название или код" autocomplete="off"></label>
+<label class="atlas-filter">Тип связи<select id="map-type"><option value="all">Все связи</option><option value="need">Нужен как основа</option><option value="helps">Помогает</option></select></label>
+<div class="atlas-zoom" role="group" aria-label="Масштаб карты">
+<button type="button" id="zoom-out" aria-label="Уменьшить масштаб">−</button><button type="button" id="zoom-reset">100%</button><button type="button" id="zoom-in" aria-label="Увеличить масштаб">+</button>
+</div></div>
+<div class="atlas-legend"><span><i class="need"></i>Нужен как основа</span><span><i class="helps"></i>Помогает изучать</span><span class="atlas-count" id="map-count" aria-live="polite"></span></div>
+<div class="atlas-viewport" id="map-viewport" tabindex="0" aria-label="Прокручиваемая карта дисциплин">
+<div class="atlas-canvas" id="map-canvas"><svg class="atlas-edges" id="map-edges" aria-hidden="true"></svg><div class="atlas-columns" id="map-columns"></div><div class="atlas-nodes" id="map-nodes"></div></div></div>
+<p class="atlas-note">Связи предложены командой проекта по содержанию дисциплин. Это аналитическая карта, а не официальный список пререквизитов или обязательная последовательность обучения. На телефоне карту можно прокручивать по горизонтали.</p>
+<script type="application/json" id="mapdata">{data}</script>
+</div>'''
+    return page("Карта дисциплин · TeachMap", "Интерактивная карта взаимосвязей дисциплин учебного плана", body,
+                active="map", scripts=("map.js",), css=("disc.css", "map.css"))
 
 # ---- страница дисциплины ----
 def links_of(slug):
@@ -245,18 +285,42 @@ def students_block(slug, c):
 def links_block(slug):
     up, dn = links_of(slug)
     if not (up or dn): return ""
-    li = lambda lst: "".join(f'<li><a href="{s}.html">{E(title_of(BY[s]))}</a><span class="tagk">{LT[t]}</span><br><small>{E(str(BY[s]["sem"]))} сем. · {E(w)}</small></li>' for s, t, w in lst)
-    return ('<section class="dark"><h2>До и после</h2>' + (f'<p class="muted">Опирается на:</p><ul class="ll">{li(up)}</ul>' if up else "")
-            + (f'<p class="muted">Пригодится для:</p><ul class="ll">{li(dn)}</ul>' if dn else "")
-            + '<p class="muted">«Нужен» — без этого предмета трудно начать, «помогает» — полезная опора. Связи предложены командой проекта по содержанию предметов; это не официальные требования учебного плана.</p></section>')
+    def nodes(items, side):
+        out = []
+        for s, typ, why in items[:4]:
+            out.append(
+                f'<a class="net-node {side}" href="{s}.html" title="{E(why)}">'
+                f'<span class="net-kind">{LT[typ]}</span><b>{E(title_of(BY[s]))}</b>'
+                f'<small>{E(str(BY[s]["sem"]))} семестр</small></a>'
+            )
+        if len(items) > 4:
+            out.append(f'<p class="net-more">Ещё связей: {len(items) - 4}</p>')
+        return "".join(out)
+    center = f'<div class="net-current"><span>ТЕКУЩАЯ ДИСЦИПЛИНА</span><b>{E(title_of(BY[slug]))}</b><small>{E(str(BY[slug]["sem"]))} семестр</small></div>'
+    up_html = nodes(up, "incoming") or '<p class="net-empty">Связи не указаны</p>'
+    dn_html = nodes(dn, "outgoing") or '<p class="net-empty">Связи не указаны</p>'
+    return (
+        '<section class="dark network-mini"><h2>Карта связей</h2>'
+        '<p class="muted">Как эта дисциплина связана с другими предметами учебного плана.</p>'
+        '<div class="net-legend"><span><i class="need"></i>Нужен как основа</span><span><i class="helps"></i>Помогает</span></div>'
+        '<div class="net-grid">'
+        f'<div class="net-column"><h3>ОПИРАЕТСЯ НА</h3>{up_html}</div>'
+        f'<div class="net-center">{center}</div>'
+        f'<div class="net-column"><h3>ПОМОГАЕТ ИЗУЧАТЬ</h3>{dn_html}</div>'
+        '</div><p class="net-note">Связи предложены командой проекта по содержанию дисциплин; это не официальные пререквизиты учебного плана.</p></section>'
+    )
+
 def disc_page(it):
     """Досье дисциплины: шапка (код, название, семестр, нагрузка, статус), основная колонка (описание, назначение, значение для профессии,
     темы, пример задания, отзывы), боковая (нагрузка, «до и после», источник и статус сверки, «Стало ли понятнее?»)."""
     s = it["slug"]; c = CARDS[s]; st = c["status"]; name = title_of(it)
     what = c["what"] or c["brief"]; learn = blist(c["learn"]); th = tlist(c["themes"])
     meta = [sem_words(it["sem"]), hours_words(it)] + ([E(controls_words(it["controls"]))] if it["controls"] else [])
-    head = (f'<p class="crumbs"><a class="back" href="../disciplines.html">◀ Дисциплины {E(DIR["code"])}</a></p><div class="dhead"><span class="tag red">{E(it["idx"])}</span>'
-            f'<h1>{E(name)}</h1><ul class="dmeta">{"".join(f"<li>{m}</li>" for m in meta)}<li class="st">{E(STATUS[st].split(":")[0])}</li></ul></div>')
+    head = (f'<p class="crumbs"><a class="back" href="../disciplines.html">◀ Вернуться в архив</a><span class="dossier-sector">SECTOR 03 / SUBJECT FILE</span></p>'
+            f'<header class="dhead dossier-hero"><div class="dossier-index"><span>DISCIPLINE</span><b>{E(it["idx"])}</b><i>TM / {E(DIR["code"])}</i></div>'
+            f'<div class="dossier-title"><p class="kicker">АКАДЕМИЧЕСКОЕ ДОСЬЕ · {E(sem_words(it["sem"]))}</p><h1>{E(name)}</h1>'
+            f'<ul class="dmeta">{"".join(f"<li>{m}</li>" for m in meta)}<li class="st">{E(STATUS[st].split(":")[0])}</li></ul></div>'
+            f'<div class="dossier-seal" aria-hidden="true"><b>TM</b><span>KNOWLEDGE<br>ARCHIVE</span><i>03—{E(it["idx"])}</i></div></header>')
     main = [f'<section class="paper"><h2>Что это</h2><p>{E(what)}</p></section>' if what else '<section class="paper"><h2>Что это</h2><p class="muted">Описание этой дисциплины готовится. Нагрузка — из учебного плана.</p></section>']
     if learn: main.append(f'<section class="paper"><h2>Чему научишься</h2><ul>{"".join(f"<li>{E(x)}</li>" for x in learn)}</ul></section>')
     if c["why"]: main.append(f'<section class="paper"><h2>Зачем в профессии</h2><p>{E(c["why"])}</p></section>')
@@ -271,8 +335,8 @@ def disc_page(it):
     side = [load_block(it), links_block(s), f'<section class="dark"><h2>Источник и статус</h2>{chk}</section>']
     if FEEDBACK_URL: side.append(f'<section class="fb" id="fb" data-slug="{s}"></section><p class="err-link"><a href="../feedback.html?d={s}">Сообщить об ошибке</a></p>')
     elif CONTACT: side.append(f'<p>Нашли ошибку? Напишите: {E(CONTACT)}</p>')
-    body = (f'<article class="wrap disc" data-slug="{s}">{head}<div class="dossier"><div class="dmain">{"".join(main)}</div>'
-            f'<aside class="dside" aria-label="Нагрузка, связи и сверка">{"".join(x for x in side if x)}</aside></div></article>')
+    body = (f'<article class="wrap disc dossier-page" data-slug="{s}">{head}<div class="dossier"><div class="dmain"><div class="dossier-column-label"><span>01 / INTEL</span><b>ПРОФИЛЬ ДИСЦИПЛИНЫ</b></div>{"".join(main)}</div>'
+            f'<aside class="dside" aria-label="Нагрузка, связи и сверка"><div class="dossier-column-label"><span>02 / STATUS</span><b>ПАРАМЕТРЫ</b></div>{"".join(x for x in side if x)}</aside></div></article>')
     extra = (f'<meta name="ratings-url" content="{E(RATINGS_URL)}">' if RATINGS_URL else "") + (f'<meta name="feedback-url" content="{E(FEEDBACK_URL)}"><meta name="feedback-page" content="../feedback.html">' if FEEDBACK_URL else "")
     scripts = (("live.js",) if RATINGS_URL else ()) + (("feedback.js",) if FEEDBACK_URL else ())
     return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra, css=("disc.css",))
@@ -403,7 +467,7 @@ def build():
         t = src.read_text(encoding="utf-8")
         (OUT / "assets" / f).write_text(min_css(t) if f.endswith(".css") else min_js(t) if f.endswith(".js") else t, encoding="utf-8")
     for f in ("montserrat-core.woff2", "montserrat-ext.woff2", "OFL-montserrat.txt", "oswald-cyrillic.woff2", "oswald-latin.woff2", "OFL-oswald.txt"): shutil.copy(ROOT / "assets/fonts" / f, OUT / "assets/fonts" / f)
-    pages = {"index.html": home_page(), "start.html": start_page(), "disciplines.html": disciplines_page(), "about.html": about_page(),
+    pages = {"index.html": home_page(), "start.html": start_page(), "disciplines.html": disciplines_page(), "academic-map.html": academic_map_page(), "about.html": about_page(),
              "register.html": register_page(), "reflection.html": reflection_page(), "404.html": notfound_page()}
     if FEEDBACK_URL: pages["feedback.html"] = feedback_page()
     for name, to in REDIRECTS.items(): pages[name] = redirect_page(to)
