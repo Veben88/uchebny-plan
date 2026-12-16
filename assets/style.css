@@ -231,3 +231,6 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
  .poster .art,.poster::before,.poster::after{transform:none!important;transition:none!important}
  .poster .art img{animation:none}
 }
+
+/* Keep the cursor lift additive to the layered parallax pose. */
+.poster:has(.art:hover) .art{transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),38px) rotateY(var(--art-depth,0deg)) translateY(-4px) rotate(1deg)}
