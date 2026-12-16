@@ -115,7 +115,7 @@ def min_js(src):
 ASSETS = ("style.css", "path.css", "disc.css", "map.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "map.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
 ASSET_V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ASSETS if (ROOT / "assets" / f).exists())).hexdigest()[:8]
 
-NAV = (("start", "start.html", "Подбор"), ("map", "academic-map.html", "Карта"), ("disc", "disciplines.html", "Дисциплины"), ("about", "about.html", "О проекте"))
+NAV = (("start", "start.html", "Маршрут"), ("map", "academic-map.html", "Атлас"), ("disc", "disciplines.html", "Архив"), ("about", "about.html", "Данные"))
 def header(b, active):
     items = "".join(f'<li><a href="{b}{h}"{" aria-current=page" if k == active else ""}><i>0{n}</i>{E(t)}</a></li>' for n, (k, h, t) in enumerate(NAV, 1))
     return (f'<header class="top"><div class="wrap"><a class="logo" href="{b}index.html" aria-label="TeachMap — на главную"><b>TEACH</b><i>MAP</i></a>'
@@ -235,9 +235,10 @@ def academic_map_page():
     }
     data = json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     body = f'''<div class="wrap atlas-page">
-<p class="kicker" style="margin-top:28px">Учебный план · {E(INST)} {E(UNI)}</p>
-<h1 class="scene-h">Карта <em>дисциплин</em></h1>
-<p class="lead">Исследуй, как предметы учебного плана связаны друг с другом: от базовых дисциплин к профильным.</p>
+<div class="atlas-heading"><div><p class="kicker">СЕКТОР 02 / УЧЕБНЫЙ АТЛАС · {E(INST)} {E(UNI)}</p>
+<h1 class="scene-h">ВНУТРЕННЯЯ <em>СТРУКТУРА.</em></h1>
+<p class="lead">Не список предметов, а система связей. Найди дисциплину и проследи, куда ведут её знания.</p></div>
+<div class="atlas-stamp" aria-hidden="true"><b>TM</b><span>KNOWLEDGE<br>NETWORK</span><i>02—08</i></div></div>
 <div class="atlas-tools dark">
 <label class="atlas-search">Найти дисциплину<input id="map-search" type="search" placeholder="Название или код" autocomplete="off"></label>
 <label class="atlas-filter">Тип связи<select id="map-type"><option value="all">Все связи</option><option value="need">Нужен как основа</option><option value="helps">Помогает</option></select></label>
