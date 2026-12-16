@@ -52,3 +52,15 @@
 @media(prefers-reduced-motion:reduce){
  .atlas-link,.map-node{transition:none!important}
 }
+
+/* Atlas identity: research sector, not a conventional catalog page */
+.atlas-heading{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px;align-items:center;margin:30px 0 22px;position:relative}
+.atlas-heading .kicker{margin:0 0 12px;color:var(--red-tx);font:700 .72rem var(--hd);letter-spacing:.16em}
+.atlas-heading .scene-h{margin:0;font-size:clamp(2.5rem,6vw,5.5rem);line-height:.9;max-width:14ch}
+.atlas-heading .scene-h em{font-style:normal;color:var(--red-tx)}
+.atlas-heading .lead{max-width:58ch;margin:18px 0 0;color:var(--steel)}
+.atlas-stamp{position:relative;display:grid;justify-items:center;gap:5px;padding:18px 10px;background:var(--red);color:white;clip-path:polygon(10% 0,100% 0,90% 100%,0 88%);transform:rotate(5deg);box-shadow:8px 8px 0 var(--paper)}
+.atlas-stamp b{font:800 4.2rem/.8 var(--hd);letter-spacing:-.08em}
+.atlas-stamp span{font:700 .58rem/1.2 var(--hd);letter-spacing:.16em;text-align:center}
+.atlas-stamp i{font:700 .68rem var(--hd);font-style:normal;letter-spacing:.2em}
+@media(max-width:650px){.atlas-heading{grid-template-columns:1fr;gap:10px;margin-top:22px}.atlas-stamp{position:absolute;right:4px;top:0;width:92px;padding:10px 6px;transform:rotate(7deg)}.atlas-stamp b{font-size:2.4rem}.atlas-stamp span{font-size:.44rem}.atlas-stamp i{font-size:.5rem}.atlas-heading .scene-h{font-size:clamp(2.35rem,11vw,4rem);max-width:11ch;padding-right:70px}.atlas-heading .lead{font-size:.92rem;padding-right:4px}}
