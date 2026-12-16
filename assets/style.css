@@ -206,8 +206,8 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
 
 /* ---- layered 3D: parallax poster, cut-paper planes, interactive perspective ---- */
 .poster{perspective:1200px;overflow:hidden;background:radial-gradient(circle at var(--pointer-x,78%) var(--pointer-y,35%),rgba(215,25,32,.16),transparent 30%),linear-gradient(125deg,rgba(255,255,255,.025),transparent 45%)}
-.poster::before{transform:translate3d(calc(var(--parallax-x,0px)*-.45),calc(var(--parallax-y,0px)*-.45),-30px) rotate(28deg) skew(-12deg);transition:transform 300ms ease-out}
-.poster::after{transform:translate3d(calc(var(--parallax-x,0px)*.25),calc(var(--parallax-y,0px)*.25),20px) rotate(-13deg)}
+.poster::before{transform:translate3d(var(--bg-parallax-x,0px),var(--bg-parallax-y,0px),-30px) rotate(28deg) skew(-12deg);transition:transform 300ms ease-out}
+.poster::after{transform:translate3d(var(--slash-parallax-x,0px),var(--slash-parallax-y,0px),20px) rotate(-13deg)}
 .poster .art{transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),38px) rotateY(var(--art-depth,0deg));transform-style:preserve-3d;will-change:transform}
 .poster .art img{filter:drop-shadow(0 26px 18px rgba(0,0,0,.32))}
 .poster .art::before{content:"";position:absolute;inset:12% 10%;z-index:-2;background:var(--red);opacity:.2;transform:translate3d(18px,18px,-26px) rotate(-7deg);clip-path:polygon(0 0,100% 10%,82% 100%,8% 86%)}
