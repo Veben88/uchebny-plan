@@ -30,16 +30,53 @@
     nodes.forEach(function (node) { node.classList.add('is-visible'); });
   }
 
+  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!finePointer) return;
+
+  /* Mouse parallax: foreground and background planes move at different depth. */
   var poster = document.querySelector('.poster');
-  if (poster && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  if (poster) {
     poster.addEventListener('pointermove', function (event) {
       var rect = poster.getBoundingClientRect();
-      poster.style.setProperty('--pointer-x', ((event.clientX - rect.left) / rect.width * 100).toFixed(1) + '%');
-      poster.style.setProperty('--pointer-y', ((event.clientY - rect.top) / rect.height * 100).toFixed(1) + '%');
+      var x = (event.clientX - rect.left) / rect.width - .5;
+      var y = (event.clientY - rect.top) / rect.height - .5;
+      poster.style.setProperty('--pointer-x', ((x + .5) * 100).toFixed(1) + '%');
+      poster.style.setProperty('--pointer-y', ((y + .5) * 100).toFixed(1) + '%');
+      poster.style.setProperty('--parallax-x', (x * -10).toFixed(1) + 'px');
+      poster.style.setProperty('--parallax-y', (y * -10).toFixed(1) + 'px');
+      var art = poster.querySelector('.art');
+      if (art) art.style.setProperty('--art-depth', (x * 3).toFixed(2) + 'deg');
     }, { passive: true });
     poster.addEventListener('pointerleave', function () {
-      poster.style.removeProperty('--pointer-x');
-      poster.style.removeProperty('--pointer-y');
+      ['--pointer-x','--pointer-y','--parallax-x','--parallax-y'].forEach(function (key) { poster.style.removeProperty(key); });
+      var art = poster.querySelector('.art');
+      if (art) art.style.removeProperty('--art-depth');
     }, { passive: true });
   }
+
+  /* True perspective tilt on information planes, never on form controls. */
+  var tiltSelector = '.target .paper,.big,.drow a,.samples a,.net-node,.dmain .paper,.dside .dark';
+  var tiltCards = Array.prototype.slice.call(document.querySelectorAll(tiltSelector));
+  tiltCards.forEach(function (card) {
+    card.classList.add('tilt-card');
+    card.addEventListener('pointermove', function (event) {
+      var rect = card.getBoundingClientRect();
+      var px = (event.clientX - rect.left) / rect.width;
+      var py = (event.clientY - rect.top) / rect.height;
+      var rx = (0.5 - py) * 5;
+      var ry = (px - 0.5) * 6;
+      card.style.setProperty('--tilt-x', rx.toFixed(2) + 'deg');
+      card.style.setProperty('--tilt-y', ry.toFixed(2) + 'deg');
+      card.style.setProperty('--shine-x', (px * 100).toFixed(1) + '%');
+      card.style.setProperty('--shine-y', (py * 100).toFixed(1) + '%');
+      card.classList.add('is-tilting');
+    }, { passive: true });
+    card.addEventListener('pointerleave', function () {
+      card.style.removeProperty('--tilt-x');
+      card.style.removeProperty('--tilt-y');
+      card.style.removeProperty('--shine-x');
+      card.style.removeProperty('--shine-y');
+      card.classList.remove('is-tilting');
+    }, { passive: true });
+  });
 })();
