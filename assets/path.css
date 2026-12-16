@@ -188,3 +188,35 @@ details[open]{padding-bottom:14px}
 .big{box-shadow:7px 8px 0 rgba(215,25,32,.25),0 16px 30px rgba(0,0,0,.22)}
 .bar-bottom{box-shadow:0 -10px 30px rgba(0,0,0,.26);backdrop-filter:blur(12px)}
 @media(max-width:760px){.mission{margin:12px 0 20px;padding:15px}.mission::before{right:10px}.step{padding-top:12px}.step::before{display:none}.scene-h{font-size:clamp(1.9rem,9vw,2.7rem)}.target{box-shadow:4px 5px 0 rgba(215,25,32,.22)}}
+
+
+/* ---- admission journey: layered dossier cards and kinetic score reveal ---- */
+.step{perspective:1400px}
+.step>.hint{max-width:62ch}
+.tiles{perspective:1100px}
+.tile{transform-style:preserve-3d;transition:transform 240ms var(--ease),box-shadow 240ms var(--ease),background 180ms}
+.tile:hover{transform:perspective(720px) rotateX(3deg) rotateY(-2deg) translateY(-5px) translateZ(8px);box-shadow:8px 12px 0 rgba(0,0,0,.32),0 20px 34px rgba(0,0,0,.22)}
+.tile svg{transform:translateZ(14px);filter:drop-shadow(2px 3px 0 rgba(215,25,32,.24))}
+.tile .nm{transform:translateZ(10px)}
+.target .paper{transform-style:preserve-3d;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.target .code{box-shadow:4px 4px 0 rgba(16,16,20,.42)}
+.target h3{transform:translateZ(14px);text-shadow:2px 3px 0 rgba(215,25,32,.12)}
+.loadout{position:relative;box-shadow:8px 10px 0 rgba(215,25,32,.3),0 22px 40px rgba(0,0,0,.24)}
+.loadout::before{content:"";position:absolute;inset:8px -8px -8px 8px;z-index:-1;border:1px solid rgba(245,243,240,.2);transform:skewY(-2deg)}
+.big3{perspective:1200px;gap:18px}
+.big{position:relative;overflow:hidden;transform-style:preserve-3d}
+.big::before{content:"";position:absolute;right:-28px;top:-35px;width:110px;height:110px;border:1px solid rgba(245,243,240,.2);transform:rotate(45deg) translateZ(12px)}
+.big .lbl{transform:translateZ(12px)}
+.big .what,.big .you{position:relative;z-index:1}
+.gauge{box-shadow:inset 0 2px 4px rgba(0,0,0,.42),0 2px 0 rgba(245,243,240,.1)}
+.samples a{position:relative;transform-style:preserve-3d;box-shadow:6px 7px 0 rgba(215,25,32,.22),0 18px 30px rgba(0,0,0,.18)}
+.samples a b{display:block;transform:translateZ(12px)}
+.samples a span{display:block;transform:translateZ(7px)}
+@media(max-width:760px){
+ .tile:hover{transform:none;box-shadow:5px 6px 0 rgba(0,0,0,.22)}
+ .target .paper{clip-path:none}
+ .loadout::before{inset:4px -4px -4px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .tile,.target .paper,.samples a{transition:none!important;transform:none!important}
+}
