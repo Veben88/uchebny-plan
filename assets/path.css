@@ -171,3 +171,20 @@ details[open]{padding-bottom:14px}
  .side{border-left:0;padding-left:0}
  .stages li{min-height:0}
 }
+
+/* ---- mission screen: dimensional tiles and layered dossier panels ---- */
+.mission{position:relative;margin:20px 0 28px;padding:18px 22px;background:linear-gradient(110deg,var(--panel),rgba(36,36,43,.72));border-left:5px solid var(--red);box-shadow:7px 7px 0 rgba(215,25,32,.28),14px 14px 0 rgba(245,243,240,.045)}
+.mission::before{content:"MISSION / 04";position:absolute;right:18px;top:-11px;padding:2px 9px;background:var(--red);font:700 .68rem var(--hd);letter-spacing:.14em;color:white;transform:skew(-12deg)}
+.step{position:relative;padding:22px 0 42px}
+.step::before{content:"";position:absolute;z-index:-1;top:28px;right:-5vw;width:32%;height:72%;border-top:1px solid rgba(245,243,240,.1);border-right:1px solid rgba(245,243,240,.1);transform:skewY(-12deg);pointer-events:none}
+.scene-h{position:relative;display:inline-block;padding:10px 18px 12px 0;font-size:clamp(2rem,5vw,3.8rem);text-shadow:4px 4px 0 rgba(215,25,32,.38)}
+.scene-h::after{content:"";position:absolute;left:0;bottom:0;width:58%;height:5px;background:var(--red);transform:skew(-25deg)}
+.tile{border:1px solid rgba(245,243,240,.08);background:linear-gradient(145deg,#303039 0%,#202027 72%);box-shadow:6px 7px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)}
+.tile::after{content:"";position:absolute;right:-25px;bottom:-38px;width:90px;height:90px;border:1px solid rgba(245,243,240,.13);transform:rotate(45deg);transition:transform 260ms var(--ease)}
+.tile:hover::after{transform:translate(-9px,-8px) rotate(60deg)}
+.tile:has(input:checked){background:linear-gradient(135deg,#ed252b,var(--red-dk));box-shadow:0 0 0 2px var(--paper),8px 10px 0 rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2)}
+.target{position:relative;isolation:isolate;box-shadow:8px 9px 0 rgba(215,25,32,.24),0 18px 36px rgba(0,0,0,.2)}
+.target::before{content:"";position:absolute;z-index:-1;inset:8px -8px -8px 8px;border:1px solid rgba(245,243,240,.22);transform:skewY(-2deg)}
+.big{box-shadow:7px 8px 0 rgba(215,25,32,.25),0 16px 30px rgba(0,0,0,.22)}
+.bar-bottom{box-shadow:0 -10px 30px rgba(0,0,0,.26);backdrop-filter:blur(12px)}
+@media(max-width:760px){.mission{margin:12px 0 20px;padding:15px}.mission::before{right:10px}.step{padding-top:12px}.step::before{display:none}.scene-h{font-size:clamp(1.9rem,9vw,2.7rem)}.target{box-shadow:4px 5px 0 rgba(215,25,32,.22)}}
