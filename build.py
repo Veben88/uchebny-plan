@@ -112,10 +112,10 @@ def min_css(src):
     return ''.join(out).strip()
 def min_js(src):
     return '\n'.join(l for l in (x.strip() for x in src.splitlines()) if l and not l.startswith('//')) + '\n'
-ASSETS = ("style.css", "path.css", "disc.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
+ASSETS = ("style.css", "path.css", "disc.css", "map.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "map.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
 ASSET_V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ASSETS if (ROOT / "assets" / f).exists())).hexdigest()[:8]
 
-NAV = (("start", "start.html", "Подбор"), ("disc", "disciplines.html", "Дисциплины"), ("about", "about.html", "О проекте"))
+NAV = (("start", "start.html", "Подбор"), ("map", "academic-map.html", "Карта"), ("disc", "disciplines.html", "Дисциплины"), ("about", "about.html", "О проекте"))
 def header(b, active):
     items = "".join(f'<li><a href="{b}{h}"{" aria-current=page" if k == active else ""}><i>0{n}</i>{E(t)}</a></li>' for n, (k, h, t) in enumerate(NAV, 1))
     return (f'<header class="top"><div class="wrap"><a class="logo" href="{b}index.html" aria-label="TeachMap — на главную"><b>TEACH</b><i>MAP</i></a>'
@@ -206,6 +206,7 @@ def disciplines_page():
     body = f'''<div class="wrap"><p class="kicker" style="margin-top:28px">Учебный план · {E(INST)} {E(UNI)}</p>
 <h1 class="scene-h" style="margin-top:0">Дисциплины <em>{E(DIR["code"])}</em></h1>
 <p class="lead">{E(DIR["name"])}: {len(ITEMS)} дисциплин простым языком, по семестрам. Источник: {E(META["plan"])}.</p>
+<p class="map-entry"><a class="btn-o" href="academic-map.html">Открыть карту связей дисциплин ↗</a></p>
 <div class="filters dark"><label class="vh" for="q">Поиск по дисциплинам</label><input id="q" type="search" placeholder="Найти дисциплину или код" autocomplete="off">
 <label class="vh" for="ty">Тип дисциплины</label><select id="ty">{topt}</select>
 <div class="tabs" role="group" aria-label="Семестр"><span class="tabl" aria-hidden="true">Семестр</span>{tabs}</div>
@@ -213,6 +214,35 @@ def disciplines_page():
 <p class="cnt" id="cnt" aria-live="polite">Показано: {len(ITEMS)} из {len(ITEMS)}</p>
 <ol class="route" id="dl">{groups}</ol><p id="none" class="note" hidden>Ничего не нашлось. Попробуй другое слово или выбери «Все».</p></div>'''
     return page(f"Дисциплины {DIR_LABEL} · TeachMap", f"Все дисциплины направления {DIR_LABEL} {UNI} простым языком: что изучают и какая нагрузка", body, active="disc", scripts=("list.js",), css=("disc.css",))
+
+
+# ---- интерактивная карта академических связей ----
+def academic_map_page():
+    graph = {
+        "nodes": [{"id": i["slug"], "title": title_of(i), "sem": start_sem(i["sem"]), "semester": i["sem"],
+                   "type": i["type"], "idx": i["idx"]} for i in ORDER],
+        "links": [{"from": l["from"], "to": l["to"], "type": l["type"], "why": l["why"]}
+                  for l in LINKS if l.get("from") in BY and l.get("to") in BY]
+    }
+    data = json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    body = f'''<div class="wrap atlas-page">
+<p class="kicker" style="margin-top:28px">Учебный план · {E(INST)} {E(UNI)}</p>
+<h1 class="scene-h">Карта <em>дисциплин</em></h1>
+<p class="lead">Исследуй, как предметы учебного плана связаны друг с другом: от базовых дисциплин к профильным.</p>
+<div class="atlas-tools dark">
+<label class="atlas-search">Найти дисциплину<input id="map-search" type="search" placeholder="Название или код" autocomplete="off"></label>
+<label class="atlas-filter">Тип связи<select id="map-type"><option value="all">Все связи</option><option value="need">Нужен как основа</option><option value="helps">Помогает</option></select></label>
+<div class="atlas-zoom" role="group" aria-label="Масштаб карты">
+<button type="button" id="zoom-out" aria-label="Уменьшить масштаб">−</button><button type="button" id="zoom-reset">100%</button><button type="button" id="zoom-in" aria-label="Увеличить масштаб">+</button>
+</div></div>
+<div class="atlas-legend"><span><i class="need"></i>Нужен как основа</span><span><i class="helps"></i>Помогает изучать</span><span class="atlas-count" id="map-count" aria-live="polite"></span></div>
+<div class="atlas-viewport" id="map-viewport" tabindex="0" aria-label="Прокручиваемая карта дисциплин">
+<div class="atlas-canvas" id="map-canvas"><svg class="atlas-edges" id="map-edges" aria-hidden="true"></svg><div class="atlas-columns" id="map-columns"></div><div class="atlas-nodes" id="map-nodes"></div></div></div>
+<p class="atlas-note">Связи предложены командой проекта по содержанию дисциплин. Это аналитическая карта, а не официальный список пререквизитов или обязательная последовательность обучения. На телефоне карту можно прокручивать по горизонтали.</p>
+<script type="application/json" id="mapdata">{data}</script>
+</div>'''
+    return page("Карта дисциплин · TeachMap", "Интерактивная карта взаимосвязей дисциплин учебного плана", body,
+                active="map", scripts=("map.js",), css=("disc.css", "map.css"))
 
 # ---- страница дисциплины ----
 def links_of(slug):
@@ -424,7 +454,7 @@ def build():
         t = src.read_text(encoding="utf-8")
         (OUT / "assets" / f).write_text(min_css(t) if f.endswith(".css") else min_js(t) if f.endswith(".js") else t, encoding="utf-8")
     for f in ("montserrat-core.woff2", "montserrat-ext.woff2", "OFL-montserrat.txt", "oswald-cyrillic.woff2", "oswald-latin.woff2", "OFL-oswald.txt"): shutil.copy(ROOT / "assets/fonts" / f, OUT / "assets/fonts" / f)
-    pages = {"index.html": home_page(), "start.html": start_page(), "disciplines.html": disciplines_page(), "about.html": about_page(),
+    pages = {"index.html": home_page(), "start.html": start_page(), "disciplines.html": disciplines_page(), "academic-map.html": academic_map_page(), "about.html": about_page(),
              "register.html": register_page(), "reflection.html": reflection_page(), "404.html": notfound_page()}
     if FEEDBACK_URL: pages["feedback.html"] = feedback_page()
     for name, to in REDIRECTS.items(): pages[name] = redirect_page(to)
