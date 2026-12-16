@@ -112,7 +112,7 @@ def min_css(src):
     return ''.join(out).strip()
 def min_js(src):
     return '\n'.join(l for l in (x.strip() for x in src.splitlines()) if l and not l.startswith('//')) + '\n'
-ASSETS = ("style.css", "path.css", "disc.css", "forms.css", "app.js", "start.js", "list.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
+ASSETS = ("style.css", "path.css", "disc.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
 ASSET_V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ASSETS if (ROOT / "assets" / f).exists())).hexdigest()[:8]
 
 NAV = (("start", "start.html", "Подбор"), ("disc", "disciplines.html", "Дисциплины"), ("about", "about.html", "О проекте"))
@@ -131,7 +131,7 @@ def footer(b):
 def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noindex=False, css=()):
     b = "../" * depth
     metas = "".join(f'<meta name="{n}" content="{E(v)}">' for n, v in (("tm-metrics", METRICS_URL), ("tm-reg", REG_URL)) if v)
-    js = "".join(f'<script src="{b}assets/{s}?v={ASSET_V}" defer></script>' for s in ("app.js",) + tuple(scripts))
+    js = "".join(f'<script src="{b}assets/{s}?v={ASSET_V}" defer></script>' for s in ("app.js", "motion.js") + tuple(scripts))
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(title)}</title><meta name="description" content="{E(desc)}">' + ('<meta name="robots" content="noindex">' if noindex else "")
             + f'<meta name="theme-color" content="#101014"><link rel="icon" type="image/svg+xml" href="{b}assets/logo-icon.svg">'
