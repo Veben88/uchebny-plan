@@ -6,29 +6,32 @@
   if (reduce) { root.classList.add('motion-reduced'); return; }
   root.classList.add('motion-ready');
 
-  var reveal = [
+  var revealSelector = [
     '.poster > div:first-child', '.poster .art', '.stages li',
     '.mission', '.step > *', '.target', '.big3 > *',
     '.samples > li', '.sem', '.drow', '.dmain > section', '.dside > section'
   ].join(',');
-  var nodes = Array.prototype.slice.call(document.querySelectorAll(reveal));
-  nodes.forEach(function (node, i) {
-    node.classList.add('motion-reveal');
-    node.style.setProperty('--reveal-delay', Math.min(i % 5, 4) * 55 + 'ms');
-  });
-
-  if ('IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.08 });
-    nodes.forEach(function (node) { observer.observe(node); });
-  } else {
-    nodes.forEach(function (node) { node.classList.add('is-visible'); });
+  var revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -7% 0px', threshold: 0.08 }) : null;
+  function bindReveal(scope) {
+    var nodes = [];
+    if (scope.nodeType === 1 && scope.matches && scope.matches(revealSelector)) nodes.push(scope);
+    if (scope.querySelectorAll) nodes = nodes.concat(Array.prototype.slice.call(scope.querySelectorAll(revealSelector)));
+    nodes.forEach(function (node, i) {
+      if (node.dataset.revealBound) return;
+      node.dataset.revealBound = '1';
+      node.classList.add('motion-reveal');
+      node.style.setProperty('--reveal-delay', Math.min(i % 5, 4) * 55 + 'ms');
+      if (revealObserver) revealObserver.observe(node);
+      else node.classList.add('is-visible');
+    });
   }
+  bindReveal(document);
 
   var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (!finePointer) return;
@@ -94,5 +97,13 @@
       });
     });
     tiltObserver.observe(document.body, { childList: true, subtree: true });
+    var revealMutationObserver = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        Array.prototype.forEach.call(record.addedNodes, function (node) {
+          if (node.nodeType === 1) bindReveal(node);
+        });
+      });
+    });
+    revealMutationObserver.observe(document.body, { childList: true, subtree: true });
   }
 })();
