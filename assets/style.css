@@ -249,3 +249,13 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
 @media(max-width:850px){.hub-hero{grid-template-columns:1fr;min-height:0;padding:40px 0 58px}.hub-visual{grid-row:1;min-height:300px;max-height:360px;transform:scale(.84) rotate(5deg);margin:-18px 0 -12px}.hub-title{font-size:clamp(4rem,15vw,7rem)}.hub-door-grid{grid-template-columns:1fr 1fr}.hub-door:first-child{grid-column:1/-1;min-height:230px}}
 @media(max-width:560px){.hub-hero{padding-top:18px}.hub-visual{min-height:260px;max-height:290px;transform:scale(.76) rotate(5deg);margin:-24px 0 -20px}.hub-title{font-size:clamp(3.55rem,16vw,5.3rem)}.hub-lead{font-size:.94rem;margin-top:24px}.hub-door-grid{grid-template-columns:1fr;gap:12px}.hub-door:first-child{grid-column:auto}.hub-door{min-height:220px;padding:18px}.hub-door>b{margin:24px 0 10px;font-size:2rem}.hub-console{grid-template-columns:1fr 1fr;padding:30px 18px 20px;gap:18px 12px}.hub-console>p{grid-column:1/-1}.hub-console>a{grid-column:1/-1;justify-self:start}}
 @media(prefers-reduced-motion:reduce){.hub-door{transition:none!important}.hub-door:hover{transform:none}}
+
+/* Navigation becomes a compact game-sector selector */
+.top{background:linear-gradient(100deg,#101014 0 72%,#19191f 72%);box-shadow:0 8px 24px rgba(0,0,0,.24)}
+.menu{gap:3px}
+.menu a{gap:8px;padding:0 14px;font-size:.94rem;letter-spacing:.11em}
+.menu i{display:inline;font:700 .62rem var(--hd);font-style:normal;color:var(--red-tx);opacity:.9}
+.menu a[aria-current] i{color:var(--paper)}
+.menu a::before{inset:7px 0;transform:skew(var(--skew)) scaleX(0)}
+.menu a:hover::before{transform:skew(var(--skew)) scaleX(1)}
+@media(max-width:760px){.menu-open .menu a{font-size:clamp(2rem,8vw,2.6rem)}.menu-open .menu i{font-size:.85rem}}
