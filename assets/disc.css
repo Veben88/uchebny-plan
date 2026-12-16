@@ -110,3 +110,41 @@ blockquote footer{border:0;background:none;padding:0;color:var(--grey);font-size
  .net-current{max-width:none}
  .net-node{min-height:48px}
 }
+
+
+/* ---- curriculum atlas: depth, hierarchy, and tactile dossier surfaces ---- */
+.route{position:relative;padding-left:18px}
+.route::before{content:"";position:absolute;top:14px;bottom:18px;left:4px;width:2px;background:linear-gradient(var(--red),rgba(245,243,240,.12))}
+.sem{position:relative;perspective:1000px}
+.semh{z-index:1}
+.semh b{text-shadow:4px 5px 0 rgba(215,25,32,.18)}
+.drows{perspective:1100px}
+.drow{position:relative}
+.drow::before{content:"";position:absolute;left:-18px;top:50%;width:14px;height:2px;background:var(--red);opacity:.75}
+.drow a{transform-style:preserve-3d;transition:background 180ms var(--ease),color 180ms var(--ease),box-shadow 180ms var(--ease)}
+.drow b{transform:translateZ(10px)}
+.drow small{transform:translateZ(7px)}
+.dhead{position:relative;isolation:isolate;padding:20px 22px 22px;margin-top:12px;background:linear-gradient(112deg,rgba(36,36,43,.86),rgba(16,16,20,.18));border-left:5px solid var(--red);box-shadow:8px 9px 0 rgba(215,25,32,.2)}
+.dhead::after{content:"DOSSIER / SUBJECT";position:absolute;right:14px;top:-10px;padding:2px 8px;background:var(--red);color:#fff;font:700 .65rem var(--hd);letter-spacing:.14em;transform:skew(-12deg)}
+.dhead h1{text-shadow:4px 5px 0 rgba(215,25,32,.22)}
+.dossier{perspective:1400px}
+.dmain>section,.dside>section{position:relative;transform-style:preserve-3d}
+.dmain .paper{box-shadow:8px 9px 0 rgba(215,25,32,.14),0 20px 34px rgba(0,0,0,.2)}
+.dmain .paper h2{transform:translateZ(8px)}
+.dside .dark{box-shadow:7px 8px 0 rgba(215,25,32,.22),0 18px 32px rgba(0,0,0,.24)}
+.network-mini{position:relative;overflow:hidden}
+.network-mini::before{content:"";position:absolute;right:-40px;top:-65px;width:210px;height:210px;border:1px solid rgba(245,243,240,.12);transform:rotate(45deg);box-shadow:0 0 0 16px rgba(245,243,240,.018),0 0 0 32px rgba(245,243,240,.012);pointer-events:none}
+.net-column{position:relative;z-index:1}
+.net-node{transform-style:preserve-3d;box-shadow:4px 5px 0 rgba(0,0,0,.22)}
+.net-node b{transform:translateZ(8px)}
+.net-current{position:relative;z-index:2}
+@media(max-width:760px){
+ .route{padding-left:12px}
+ .dhead{padding:18px 14px}
+ .dhead::after{right:8px}
+ .drow::before{left:-12px;width:8px}
+ .network-mini::before{opacity:.5}
+}
+@media(prefers-reduced-motion:reduce){
+ .drow a,.net-node{transition:none!important}
+}
