@@ -23,6 +23,13 @@
     if (!vt) return;
     if (reduced.matches) return vt.skipTransition();
     var swap = event.type === 'pageswap';
+    // Remove the real layers after their live snapshots finish.
+    var impact = !swap && document.querySelector('.impact');
+    if (impact) {
+      var clear = () => delete impact.dataset.on;
+      vt.finished.then(clear, clear);
+      impact.dataset.on = '';
+    }
     var nav = swap ? event.activation : window.navigation?.activation;
     var url = (swap ? nav?.entry : nav?.from)?.url;
     if (!url) return;

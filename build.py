@@ -128,11 +128,20 @@ def footer(b):
             f'и консультацию приёмной комиссии.</p><p class="fl">{"".join(links)}</p>'
             f'<p><button type="button" class="link" id="bigfont" aria-pressed="false">Крупный шрифт</button></p>'
             + (f'<p>Контакты: {E(CONTACT)}</p>' if CONTACT else "") + '</div></footer>')
-def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noindex=False, css=()):
+def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noindex=False, css=(), subject_code=""):
     b = "../" * depth
     metas = "".join(f'<meta name="{n}" content="{E(v)}">' for n, v in (("tm-metrics", METRICS_URL), ("tm-reg", REG_URL)) if v)
-    # Register pagereveal before the first paint of course, archive and atlas pages.
-    effects = ' blocking="render"' if active in ("disc", "map") else ""
+    # These layers are captured only during an incoming document transition.
+    labels = {"start": ("01", "Маршрут"), "map": ("02", "Атлас"),
+              "disc": ("03", "Архив"), "about": ("04", "О проекте")}
+    stamp = ("00", "TeachMap") if 'hub.css' in css else labels.get(active)
+    if subject_code: stamp = (subject_code, "Досье")
+    impact = ""
+    if stamp:
+        code, label = stamp
+        impact = (f'<div class="impact" aria-hidden="true" inert><div class="rip"></div>'
+                  f'<div class="print"><div><small>TM / {E(code)}</small><b>{label}</b></div></div></div>')
+    effects = ' blocking="render"' if impact else ""
     motion = f'<script src="{b}assets/motion.js?v={ASSET_V}" defer{effects}></script>'
     js = "".join(f'<script src="{b}assets/{s}?v={ASSET_V}" defer></script>' for s in ("app.js",) + tuple(scripts))
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -142,7 +151,7 @@ def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noind
             f'<link rel="preload" href="{b}assets/fonts/montserrat-core.woff2" as="font" type="font/woff2" crossorigin>'
             + "".join(f'<link rel="stylesheet" href="{b}assets/{c}?v={ASSET_V}">' for c in ("style.css",) + tuple(css)) + f'{metas}{extra_head}{motion}'
             '<script>try{if(localStorage.getItem("tm-big")==="1")document.documentElement.classList.add("big")}catch(e){}</script></head><body>'
-            f'<a class="skip" href="#main">К содержимому</a>{header(b, active)}<main id="main" class="page-{active}">{body}</main>{footer(b)}{js}</body></html>')
+            f'<a class="skip" href="#main">К содержимому</a>{header(b, active)}<main id="main" class="page-{active}">{body}</main>{footer(b)}{impact}{js}</body></html>')
 
 # ---- главная: постер «Куда поступить?», 4 этапа ----
 def home_page():
@@ -412,7 +421,7 @@ def disc_page(it):
             f'{network}</article>')
     extra = (f'<meta name="ratings-url" content="{E(RATINGS_URL)}">' if RATINGS_URL else "") + (f'<meta name="feedback-url" content="{E(FEEDBACK_URL)}"><meta name="feedback-page" content="../feedback.html">' if FEEDBACK_URL else "")
     scripts = (("live.js",) if RATINGS_URL else ()) + (("feedback.js",) if FEEDBACK_URL else ())
-    return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra, css=("disc.css",))
+    return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra, css=("disc.css",), subject_code=it["idx"])
 
 # ---- о проекте ----
 def scene(kicker, title, lead="", em=""):
