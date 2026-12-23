@@ -153,14 +153,7 @@ footer p{max-width:60em}
 .motion-reveal{opacity:1;transform:none}
 .motion-ready .motion-reveal{opacity:0;transform:translate3d(0,18px,0);transition:opacity 460ms var(--ease),transform 460ms var(--ease);transition-delay:var(--reveal-delay,0ms)}
 .motion-ready .motion-reveal.is-visible{opacity:1;transform:none}
-.poster{isolation:isolate}
-.poster::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:7%;right:3%;width:34%;height:72%;border:1px solid rgba(245,243,240,.12);transform:skew(-12deg) rotate(-5deg)}
-.poster::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-8vw;bottom:12%;width:42vw;height:9px;background:var(--red);transform:rotate(-13deg);opacity:.72}
-.poster .art{position:relative;filter:drop-shadow(18px 22px 0 rgba(215,25,32,.16));transition:transform 500ms var(--ease)}
-.poster .art img{animation:art-float 8s ease-in-out infinite}
 @keyframes art-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(1deg)}}
-.poster .art::after{content:"";position:absolute;inset:8% 2%;z-index:-1;border:2px solid rgba(245,243,240,.24);transform:rotate(7deg)}
-.poster:has(.art:hover) .art{transform:translateY(-4px) rotate(1deg)}
 .how{position:relative}
 .how::before{content:"";display:block;width:100%;height:2px;margin-bottom:28px;background:linear-gradient(90deg,var(--red) 0 18%,rgba(245,243,240,.18) 18% 100%)}
 .stages li{position:relative;overflow:hidden;transition:transform 260ms var(--ease),background 260ms var(--ease)}
@@ -169,13 +162,9 @@ footer p{max-width:60em}
 .stages li:nth-child(even):hover{transform:translateY(16px)}
 .stages li:hover::after{transform:translate(-8px,-8px) rotate(60deg)}
 @media(max-width:760px){
- .poster::before{top:4%;right:0;width:58%;height:30%}
- .poster::after{left:-20vw;bottom:24%;width:70vw}
- .poster .art img{animation-duration:10s}
  .stages li:hover,.stages li:nth-child(even):hover{transform:none}
 }
 @media(prefers-reduced-motion:reduce){
- .poster .art img{animation:none}
  .motion-ready .motion-reveal{opacity:1;transform:none;transition:none}
 }
 
@@ -205,12 +194,6 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
 
 
 /* ---- layered 3D: parallax poster, cut-paper planes, interactive perspective ---- */
-.poster{perspective:1200px;overflow:hidden;background:radial-gradient(circle at var(--pointer-x,78%) var(--pointer-y,35%),rgba(215,25,32,.16),transparent 30%),linear-gradient(125deg,rgba(255,255,255,.025),transparent 45%)}
-.poster::before{transform:translate3d(var(--bg-parallax-x,0px),var(--bg-parallax-y,0px),-30px) rotate(28deg) skew(-12deg);transition:transform 300ms ease-out}
-.poster::after{transform:translate3d(var(--slash-parallax-x,0px),var(--slash-parallax-y,0px),20px) rotate(-13deg)}
-.poster .art{transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),38px) rotateY(var(--art-depth,0deg));transform-style:preserve-3d;will-change:transform}
-.poster .art img{filter:drop-shadow(0 26px 18px rgba(0,0,0,.32))}
-.poster .art::before{content:"";position:absolute;inset:12% 10%;z-index:-2;background:var(--red);opacity:.2;transform:translate3d(18px,18px,-26px) rotate(-7deg);clip-path:polygon(0 0,100% 10%,82% 100%,8% 86%)}
 .tilt-card{position:relative;transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(0);transform-style:preserve-3d;will-change:transform}
 .tilt-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--shine-x,50%) var(--shine-y,50%),rgba(255,255,255,.14),transparent 44%);transition:opacity 180ms ease}
 .tilt-card.is-tilting{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(10px)}
@@ -223,17 +206,13 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
 .network-mini{box-shadow:10px 12px 0 rgba(215,25,32,.14),0 24px 44px rgba(0,0,0,.22)}
 .net-current{box-shadow:7px 8px 0 rgba(16,16,20,.32),0 16px 26px rgba(0,0,0,.2);transform:translateZ(16px)}
 @media(max-width:760px){
- .poster .art{transform:none;will-change:auto}
  .tilt-card,.tilt-card.is-tilting{transform:none}
  .tilt-card::after{display:none}
 }
 @media(prefers-reduced-motion:reduce){
- .poster .art,.poster::before,.poster::after{transform:none!important;transition:none!important}
- .poster .art img{animation:none}
 }
 
 /* Keep the cursor lift additive to the layered parallax pose. */
-.poster:has(.art:hover) .art{transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),38px) rotateY(var(--art-depth,0deg)) translateY(-4px) rotate(1deg)}
 
 /* Navigation becomes a compact game-sector selector */
 .top{background:linear-gradient(100deg,#101014 0 72%,#19191f 72%);box-shadow:0 8px 24px rgba(0,0,0,.24)}
