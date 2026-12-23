@@ -251,26 +251,40 @@ def disciplines_page():
 def academic_map_page():
     graph = {
         "nodes": [{"id": i["slug"], "title": title_of(i), "sem": start_sem(i["sem"]), "semester": i["sem"],
-                   "type": i["type"], "idx": i["idx"]} for i in ORDER],
+                   "type": i["type"], "idx": i["idx"], "load": hours_words(i),
+                   "brief": CARDS[i["slug"]]["what"] or CARDS[i["slug"]]["brief"]} for i in ORDER],
         "links": [{"from": l["from"], "to": l["to"], "type": l["type"], "why": l["why"]}
                   for l in LINKS if l.get("from") in BY and l.get("to") in BY]
     }
     data = json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     body = f'''<div class="wrap atlas-page">
-<div class="atlas-heading"><div><p class="kicker">СЕКТОР 02 / УЧЕБНЫЙ АТЛАС · {E(INST)} {E(UNI)}</p>
-<h1 class="scene-h">ВНУТРЕННЯЯ <em>СТРУКТУРА.</em></h1>
-<p class="lead">Не список предметов, а система связей. Найди дисциплину и проследи, куда ведут её знания.</p></div>
-<div class="atlas-stamp" aria-hidden="true"><b>TM</b><span>KNOWLEDGE<br>NETWORK</span><i>02—08</i></div></div>
-<div class="atlas-tools dark">
-<label class="atlas-search">Найти дисциплину<input id="map-search" type="search" placeholder="Название или код" autocomplete="off"></label>
+<div class="atlas-heading"><div><p class="kicker">СЕКТОР 02 / {E(INST)} {E(UNI)}</p>
+<h1 class="scene-h">Атлас <em>знаний.</em></h1></div>
+<div class="atlas-mode" role="group" aria-label="Вид карты">
+<button id="stars" aria-pressed="true">Созвездие</button><button id="grid" aria-pressed="false">Все семестры</button></div></div>
+<noscript><a href="disciplines.html">Открыть список дисциплин без JavaScript</a></noscript>
+<div class="atlas-tools">
+<label class="atlas-search">Найти дисциплину<input id="map-search" type="search" placeholder="Название или код" autocomplete="off" aria-controls="matches-list"></label>
 <label class="atlas-filter">Тип связи<select id="map-type"><option value="all">Все связи</option><option value="need">Нужен как основа</option><option value="helps">Помогает</option></select></label>
 <div class="atlas-zoom" role="group" aria-label="Масштаб карты">
-<button type="button" id="zoom-out" aria-label="Уменьшить масштаб">−</button><button type="button" id="zoom-reset">100%</button><button type="button" id="zoom-in" aria-label="Увеличить масштаб">+</button>
+<button type="button" id="zoom-out" aria-label="Уменьшить масштаб">−</button><button type="button" id="zoom-reset" aria-label="Сбросить масштаб">100%</button><button type="button" id="zoom-in" aria-label="Увеличить масштаб">+</button>
 </div></div>
+<div id="matches-list" hidden></div>
 <div class="atlas-legend"><span><i class="need"></i>Нужен как основа</span><span><i class="helps"></i>Помогает изучать</span><span class="atlas-count" id="map-count" aria-live="polite"></span></div>
-<div class="atlas-viewport" id="map-viewport" tabindex="0" aria-label="Прокручиваемая карта дисциплин">
+<div id="constellation">
+<div class="sky-panel">
+<div class="sky-window" tabindex="0" role="region" aria-label="Созвездие дисциплины">
+<div id="sky">
+<svg viewBox="0 0 800 460" preserveAspectRatio="none" aria-hidden="true" id="rays"></svg>
+<button id="sun" aria-label="Перейти к досье"></button><div id="satellites"></div>
+</div></div>
+<div class="sky-nav"><button id="return-node" disabled>← Назад</button><span id="range"></span><button id="more" hidden>Ещё связи →</button></div>
+</div>
+<aside id="dossier" aria-labelledby="subject-name"><div class="case-tag">Досье дисциплины</div>
+<div id="case-body"></div></aside></div>
+<div hidden class="atlas-viewport" id="map-viewport" tabindex="0" aria-label="Прокручиваемая карта дисциплин">
 <div class="atlas-canvas" id="map-canvas"><svg class="atlas-edges" id="map-edges" aria-hidden="true"></svg><div class="atlas-columns" id="map-columns"></div><div class="atlas-nodes" id="map-nodes"></div></div></div>
-<p class="atlas-note">Связи предложены командой проекта по содержанию дисциплин. Это аналитическая карта, а не официальный список пререквизитов или обязательная последовательность обучения. На телефоне карту можно прокручивать по горизонтали.</p>
+<p class="atlas-note">Связи предложены командой проекта по содержанию дисциплин. Это аналитическая карта, а не официальный список пререквизитов или обязательная последовательность обучения. В режиме «Все семестры» карту можно прокручивать по горизонтали.</p>
 <script type="application/json" id="mapdata">{data}</script>
 </div>'''
     return page("Карта дисциплин · TeachMap", "Интерактивная карта взаимосвязей дисциплин учебного плана", body,

@@ -95,6 +95,7 @@
   function highlight(id) {
     var connected = {};
     data.links.forEach(function (l) {
+      if (type.value !== 'all' && type.value !== l.type) return;
       if (l.from === id) connected[l.to] = true;
       if (l.to === id) connected[l.from] = true;
     });
@@ -116,6 +117,23 @@
   }
   function apply() {
     var q = (search.value || '').toLowerCase().replace(/ё/g, 'е').trim();
+    if (!viewport.hidden) {
+      results.hidden = true;
+    } else {
+      results.replaceChildren();
+      var found = anchors.filter(function (a) { return a.dataset.q.includes(q); });
+      if (q) found.forEach(function (a) {
+        var node = byId[a.dataset.id];
+        var option = make('button', '', node.idx + ' · ' + node.title);
+        option.onclick = function () { selectNode(node.id); };
+        results.appendChild(option);
+      });
+      results.hidden = !q;
+      if (q && !found.length) results.textContent = 'Совпадений нет. Измени запрос.';
+      render();
+      if (q) count.textContent = 'Найдено дисциплин: ' + found.length;
+      return;
+    }
     var kind = type.value;
     var visible = {};
     anchors.forEach(function (a) {
@@ -131,21 +149,144 @@
     });
     count.textContent = 'Дисциплин: ' + anchors.filter(function (a) { return !a.hidden; }).length +
       ' из ' + anchors.length + ' · связей: ' + shown;
+    if (q) {
+      var first = anchors.find(function (a) { return !a.hidden; });
+      if (first) viewport.scrollTo(first.offsetLeft * scale - 16, first.offsetTop * scale - 60);
+    } else viewport.scrollTo(0, 0);
     if (pinned && !visible[pinned]) { pinned = ''; clearHighlight(); }
   }
   function setScale(next) {
     scale = Math.max(.65, Math.min(1.35, next));
-    canvas.style.transform = 'scale(' + scale + ')';
-    canvas.style.transformOrigin = 'top left';
+    canvas.style.zoom = scale;
+    sky.style.zoom = scale;
+    get('zoom-in').disabled = scale >= 1.35;
+    get('zoom-out').disabled = scale <= .65;
+    centerSky();
     document.getElementById('zoom-reset').textContent = Math.round(scale * 100) + '%';
   }
   search.addEventListener('input', apply);
-  type.addEventListener('change', apply);
+  type.addEventListener('change', function () { offset = 0; apply(); });
   document.getElementById('zoom-in').addEventListener('click', function () { setScale(scale + .1); });
   document.getElementById('zoom-out').addEventListener('click', function () { setScale(scale - .1); });
-  document.getElementById('zoom-reset').addEventListener('click', function () { setScale(1); viewport.scrollTo({ left: 0, top: 0, behavior: 'smooth' }); pinned = ''; clearHighlight(); });
+  document.getElementById('zoom-reset').addEventListener('click', function () { setScale(1); viewport.scrollTo({ left: 0, top: 0, behavior: 'instant' }); pinned = ''; clearHighlight(); });
   viewport.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { pinned = ''; clearHighlight(); search.value = ''; type.value = 'all'; apply(); }
   });
+  // Focus mode uses the same directed edges as the semester grid.
+  var get = function (id) { return document.getElementById(id); };
+  var sky = get('sky'), sun = get('sun'), results = get('matches-list');
+  var current = byId['b1-o-18-01'] || data.nodes[0];
+  var trail = [], offset = 0;
+  function centerSky() {
+    var box = sky.parentElement;
+    if (!box.clientWidth) return;
+    sky.style.width = box.clientWidth + 'px';
+    box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+    box.scrollTop = (box.scrollHeight - box.clientHeight) / 2;
+  }
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(centerSky).observe(sky.parentElement);
+  } else window.addEventListener('resize', centerSky);
+  function selectNode(id, back) {
+    if (!back && id !== current.id) trail.push(current.id);
+    current = byId[id];
+    search.value = '';
+    offset = 0;
+    apply();
+    centerSky();
+    sun.focus({preventScroll:true});
+    sky.parentElement.scrollIntoView({block:'nearest'});
+  }
+  function render() {
+    var links = data.links.filter(function (edge) {
+      return (edge.from === current.id || edge.to === current.id) &&
+        (type.value === 'all' || type.value === edge.type);
+    });
+    if (offset >= links.length) offset = 0;
+    var visible = links.slice(offset, offset + 6);
+    count.textContent = 'Связей: ' + links.length + ' · дисциплин в атласе: ' + data.nodes.length;
+    get('return-node').disabled = !trail.length;
+    get('more').hidden = links.length <= 6;
+    get('range').textContent = !links.length ? 'Нет связей по этому фильтру' :
+      links.length > 6 ? (offset + 1) + '–' + (offset + visible.length) + ' из ' + links.length : 'Выбери соседнюю дисциплину';
+    sun.replaceChildren(make('small', '', current.idx), make('b', '', current.title));
+    sun.setAttribute('aria-label', current.title + ' — перейти к досье');
+    var body = get('case-body'), heading = make('h2', '', current.title);
+    heading.id = 'subject-name';
+    heading.tabIndex = -1;
+    var card = make('a', 'btn');
+    card.appendChild(make('span', '', 'Открыть карточку →'));
+    card.href = 'd/' + current.id + '.html';
+    body.replaceChildren(make('small', '', current.idx), heading,
+      make('p', 'course-load', 'Семестр ' + current.semester + ' · ' + current.load),
+      make('p', '', current.brief), card);
+    var caption = make('h3', 'why-title', 'Почему связаны');
+    if (links.length) body.appendChild(caption);
+    var list = get('satellites'), rays = get('rays');
+    list.replaceChildren();
+    rays.replaceChildren();
+    links.forEach(function (edge, index) {
+      var i = index - offset;
+      var incoming = edge.to === current.id;
+      var node = byId[incoming ? edge.from : edge.to];
+      if (i >= 0 && i < 6) {
+        var side = i % 2 ? 1 : -1;
+        var rows = Math.ceil((visible.length - i % 2) / 2);
+        var row = Math.floor(i / 2) - (rows - 1) / 2;
+        if (rows === 2) row *= 1.65;
+        var x = 50 + side * (34 - Math.abs(row) * 6), y = 50 + row * 34;
+        var ray = document.createElementNS(svg.namespaceURI, 'line');
+        ray.setAttribute('x1', 400); ray.setAttribute('y1', 230);
+        ray.setAttribute('x2', x * 8); ray.setAttribute('y2', y * 4.6);
+        ray.setAttribute('class', edge.type);
+        rays.appendChild(ray);
+        var button = make('button', 'sat ' + edge.type);
+        if (row) button.classList.add('outer');
+        button.style.left = x + '%'; button.style.top = y + '%';
+        button.title = node.title + ' — ' + edge.why;
+        button.append(make('small', '', (incoming ? 'К центру' : 'От центра') + ' / ' + node.sem + ' сем.'), make('b', '', node.title));
+        button.setAttribute('aria-label', node.title + ', ' + (incoming ? 'входящая' : 'исходящая') +
+          ' связь, ' + (edge.type === 'need' ? 'нужен как основа' : 'помогает изучать'));
+        button.onclick = function () {
+          var origin = button.getBoundingClientRect();
+          selectNode(node.id);
+          if (!sun.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var end = sun.getBoundingClientRect();
+          var dx = (origin.x + origin.width / 2 - end.x - end.width / 2) / scale;
+          var dy = (origin.y + origin.height / 2 - end.y - end.height / 2) / scale;
+          sun.animate([
+            {transform:'translate(-50%,-50%) translate(' + dx + 'px,' + dy + 'px) scale(.5)', opacity:.4},
+            {transform:'translate(-50%,-50%) scale(1)', opacity:1}
+          ], {duration:350, easing:'cubic-bezier(.22,1,.36,1)'});
+        };
+        list.appendChild(button);
+      }
+      var detail = make('details'), summary = make('summary', '', node.title);
+      detail.append(summary, make('p', '', (incoming ? 'К центру' : 'От центра') +
+        ' · ' + (edge.type === 'need' ? 'Нужен как основа' : 'Помогает изучать')), make('p', '', edge.why));
+      body.appendChild(detail);
+    });
+  }
+  get('return-node').onclick = function () { if (trail.length) selectNode(trail.pop(), true); };
+  get('more').onclick = function () { offset += 6; render(); get('satellites').firstChild.focus(); };
+  sun.onclick = function () { get('subject-name').focus(); };
+  function switchMode(grid) {
+    get('grid').setAttribute('aria-pressed', String(grid));
+    get('stars').setAttribute('aria-pressed', String(!grid));
+    viewport.hidden = !grid;
+    get('constellation').hidden = grid;
+    clearHighlight();
+    apply();
+    centerSky();
+  }
+  get('grid').onclick = function () { switchMode(true); };
+  get('stars').onclick = function () { switchMode(false); };
+  search.addEventListener('keydown', function (e) {
+    if (!results.hidden && results.firstElementChild && e.key === 'Enter') {
+      e.preventDefault();
+      results.firstElementChild.click();
+    }
+  });
+
   draw();
 })();
