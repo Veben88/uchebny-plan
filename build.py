@@ -112,7 +112,7 @@ def min_css(src):
     return ''.join(out).strip()
 def min_js(src):
     return '\n'.join(l for l in (x.strip() for x in src.splitlines()) if l and not l.startswith('//')) + '\n'
-ASSETS = ("style.css", "path.css", "disc.css", "map.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "map.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
+ASSETS = ("style.css", "hub.css", "path.css", "disc.css", "map.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "map.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
 ASSET_V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ASSETS if (ROOT / "assets" / f).exists())).hexdigest()[:8]
 
 NAV = (("start", "start.html", "Маршрут"), ("map", "academic-map.html", "Атлас"), ("disc", "disciplines.html", "Архив"), ("about", "about.html", "Данные"))
@@ -139,7 +139,7 @@ def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noind
             f'<link rel="preload" href="{b}assets/fonts/montserrat-core.woff2" as="font" type="font/woff2" crossorigin>'
             + "".join(f'<link rel="stylesheet" href="{b}assets/{c}?v={ASSET_V}">' for c in ("style.css",) + tuple(css)) + f'{metas}{extra_head}'
             '<script>try{if(localStorage.getItem("tm-big")==="1")document.documentElement.classList.add("big")}catch(e){}</script></head><body>'
-            f'<a class="skip" href="#main">К содержимому</a>{header(b, active)}<main id="main">{body}</main>{footer(b)}{js}</body></html>')
+            f'<a class="skip" href="#main">К содержимому</a>{header(b, active)}<main id="main" class="page-{active}">{body}</main>{footer(b)}{js}</body></html>')
 
 # ---- главная: постер «Куда поступить?», 4 этапа ----
 def home_page():
@@ -150,23 +150,43 @@ def home_page():
         ("03", "disciplines.html", "Архив", "Изучи темы, нагрузку и примеры заданий."),
         ("04", "about.html", "О проекте", "Источники, методика и статус данных."),
     ]
-    links = "".join(f'<a class="universe-link{" is-preview" if n == "01" else ""}" href="{url}" data-sector="{n}" data-caption="{E(desc)}"><span>{n}</span><b>{E(label)}</b><i aria-hidden="true">↗</i><small>{E(desc)}</small></a>' for n,url,label,desc in sectors)
+    links = "".join(f'<a class="universe-link{" is-preview" if n == "01" else ""}" href="{url}" data-sector="{n}"><span>{n}</span><b>{E(label)}</b><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 17L17 3M4 3H17V16"/></svg></i><small>{E(desc)}</small></a>' for n,url,label,desc in sectors)
     body = (
         '<section class="universe" data-scene="01"><div class="universe-back" aria-hidden="true"></div>'
         '<div class="universe-layout wrap"><div class="universe-menu">'
-        '<p class="universe-kicker">TEACHMAP / ACADEMIC UNIVERSE</p>'
-        '<h1>ТВОЁ<br><em>БУДУЩЕЕ.</em></h1>'
+        '<p class="universe-kicker">ACADEMIC UNIVERSE</p>'
+        '<h1>Твоё<br><em>будущее.</em></h1>'
         '<p class="universe-intro">Выбери свой маршрут в Политехническом институте ДВФУ.</p>'
         f'<nav class="universe-links" aria-label="Разделы TeachMap">{links}</nav></div>'
-        '<div class="universe-stage"><div class="universe-camera" aria-hidden="true">'
-        '<div class="universe-ring ring-one"></div><div class="universe-ring ring-two"></div>'
-        '<div class="universe-object"><span class="universe-number">01</span><b>TM</b><i>ACADEMIC UNIVERSE</i></div>'
-        '<div class="universe-satellite"></div></div>'
-        '<p class="universe-caption">Выбери ЕГЭ и исследуй доступные направления.</p></div>'
+        '''<div class="universe-stage" aria-hidden="true"><div class="universe-camera">
+        <div class="planet"></div>
+        <svg class="orbit" viewBox="0 0 600 600" fill="none" stroke="currentColor">
+          <defs><path id="star" d="M0 -22Q2 -2 17 0Q2 2 0 22Q-2 2 -17 0Q-2 -2 0 -22" fill="currentColor"/></defs>
+          <circle cx="300" cy="300" r="261" stroke-dasharray="1 9" stroke-width="7"/>
+          <circle cx="300" cy="300" r="278" opacity=".36"/>
+          <g transform="rotate(-27 300 300)">
+            <ellipse cx="300" cy="300" rx="353" ry="113" stroke-width="2"/>
+            <ellipse cx="300" cy="300" rx="395" ry="137" opacity=".5"/>
+            <circle cx="62" cy="217" r="9" fill="#101014" stroke-width="4"/>
+            <circle cx="565" cy="375" r="8" fill="currentColor"/>
+          </g>
+          <use href="#star" x="170" y="71"/><use href="#star" x="476" y="485"/>
+          <use href="#star" x="58" y="394"/><use href="#star" x="514" y="102"/>
+        </svg>
+        <svg class="flight" viewBox="0 0 600 600" fill="var(--paper)">
+          <path d="M13 278L561 90 340 471 229 371 150 419 172 328Z" fill="#101014" stroke="#101014" stroke-width="15"/>
+          <path d="M13 278L561 90 172 328Z"/>
+          <path d="M172 328L561 90 213 356 150 419Z" fill="#999ba8"/>
+          <path d="M213 356L561 90 340 471Z"/>
+          <path d="M213 356L254 392 150 419Z" fill="#585966"/>
+          <path d="M213 356L561 90 251 390Z" fill="#d6d4d1"/>
+          <path d="M319 437l31-5-10 18Z" fill="#e11"/>
+        </svg>
+        </div><span class="sector">СЕКТОР / <b>01</b></span></div>'''
         f'<div class="universe-status"><span>{len(ITEMS)} дисциплин</span><span>{len(SUBJECTS["subjects"])} предметов ЕГЭ</span><span>Исследовательский проект</span></div>'
         '</div></section>'
     )
-    return page(f"TeachMap — интерактивная навигация · {INST}", "Исследуй направления поступления, карту дисциплин и учебную программу", body)
+    return page(f"TeachMap — интерактивная навигация · {INST}", "Исследуй направления поступления, карту дисциплин и учебную программу", body, css=("hub.css",))
 
 # ---- путь из четырёх шагов ----
 def path_data():
@@ -179,8 +199,8 @@ STEP_NAMES = ("Предметы ЕГЭ", "Направления", "Баллы",
 def start_page():
     subj = "".join(f'<li><label class="tile"><input type="checkbox" name="ege" value="{E(s["id"])}"><svg aria-hidden="true"><use href="assets/icons.svg#i-{E(s["id"])}"/></svg>'
                    f'<span class="nm">{E(s["name"])}</span><span class="mk" aria-hidden="true"><span>✓</span></span></label></li>' for s in SUBJECTS["subjects"])
-    steps = "".join(f'<li class="{"now" if k == 1 else ""}"><span>{k}</span></li>' for k in range(1, 5))
-    body = f'''<div class="wrap"><div class="mission"><span class="tag red">Миссия: поступление</span><ol class="steps" id="steps" aria-hidden="true">{steps}</ol>
+    steps = "".join(f'<li class="{"now" if k == 1 else ""}"><button type="button" disabled data-step="{k}"><span>0{k}</span> {STEP_NAMES[k-1]}</button></li>' for k in range(1, 5))
+    body = f'''<div class="wrap"><div class="mission"><span class="tag red">Миссия: поступление</span><ol class="steps" id="steps" aria-label="Этапы поступления">{steps}</ol>
 <p class="stage-name" id="prog" aria-live="polite">Этап 01 / 04 · {STEP_NAMES[0]}</p></div>
 <noscript><p class="note">Для подбора направления нужен включённый JavaScript. Без него можно сразу открыть <a href="disciplines.html">дисциплины {E(DIR["code"])}</a> или прочитать <a href="about.html">о проекте</a>.</p></noscript>
 <h1 class="vh">Подобрать направление по ЕГЭ</h1>
@@ -193,8 +213,8 @@ def start_page():
 <section class="step" id="s3" aria-labelledby="h3" hidden><h2 class="scene-h" id="h3" tabindex="-1">Сколько нужно <em>баллов</em></h2><div id="thr"></div></section>
 <section class="step" id="s4" aria-labelledby="h4" hidden><h2 class="scene-h" id="h4" tabindex="-1">Чему там <em>учат</em></h2><div id="cards"></div>
 <p class="aside">Участвуешь в испытаниях сайта? <a href="reflection.html">Ответь на 6 вопросов</a>. Хочешь сохранить результат — <a href="register.html">зарегистрируйся</a>.</p></section></div>
-<div class="bar-bottom" id="bar"><div class="wrap"><button type="button" class="back" data-back>◀ Назад</button><p class="count" id="cnt" aria-live="polite">Выбрано <b>0</b></p>
-<button type="button" class="btn" id="next"><span>Направления ▶</span></button></div></div>
+<div class="bar-bottom" id="bar"><div class="wrap"><button type="button" class="back" data-back>← Назад</button><p id="matches" class="matches" role="status" hidden></p><p class="count" id="cnt" aria-live="polite">Выбрано <b>0</b></p>
+<button type="button" class="btn" id="next"><span>Направления →</span></button></div></div>
 <script type="application/json" id="pd">{json.dumps(path_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>'''
     return page("Подобрать направление по ЕГЭ · TeachMap", "Четыре этапа: предметы ЕГЭ, направления, пороги баллов, дисциплины", body, active="start", scripts=("start.js",), css=("path.css",))
 
@@ -217,7 +237,7 @@ def disciplines_page():
     body = f'''<div class="wrap"><p class="kicker" style="margin-top:28px">Учебный план · {E(INST)} {E(UNI)}</p>
 <h1 class="scene-h" style="margin-top:0">Дисциплины <em>{E(DIR["code"])}</em></h1>
 <p class="lead">{E(DIR["name"])}: {len(ITEMS)} дисциплин простым языком, по семестрам. Источник: {E(META["plan"])}.</p>
-<p class="map-entry"><a class="btn-o" href="academic-map.html">Открыть карту связей дисциплин ↗</a></p>
+<p class="map-entry"><a class="btn-o" href="academic-map.html">Открыть карту связей дисциплин <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 17L17 3M4 3H17V16"/></svg></a></p>
 <div class="filters dark"><label class="vh" for="q">Поиск по дисциплинам</label><input id="q" type="search" placeholder="Найти дисциплину или код" autocomplete="off">
 <label class="vh" for="ty">Тип дисциплины</label><select id="ty">{topt}</select>
 <div class="tabs" role="group" aria-label="Семестр"><span class="tabl" aria-hidden="true">Семестр</span>{tabs}</div>

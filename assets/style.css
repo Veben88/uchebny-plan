@@ -1,6 +1,6 @@
 /* TeachMap × P5 — ядро стилей: токены, шрифты, сцена, шапка и меню, кнопки, панели, формы, подвал, анимации.
    Сцена — чёрная с полутоном; информация — на светлых «бумажных» панелях; красный — только акцент и навигация.
-   Описание системы — docs/DESIGN.md. Экраны пути и главной — path.css, дисциплины — disc.css. */
+   Описание системы — docs/DESIGN.md. Экраны пути и главной — path.css и hub.css, дисциплины — disc.css. */
 @font-face{font-family:"Oswald";src:url("fonts/oswald-cyrillic.woff2") format("woff2");font-weight:200 700;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Oswald";src:url("fonts/oswald-latin.woff2") format("woff2");font-weight:200 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2190-2193,U+2212,U+25B6,U+25C0}
 @font-face{font-family:"Montserrat";src:url("fonts/montserrat-core.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0020-007E,U+00A0,U+00AB,U+00B1,U+00B7,U+00BB,U+0401,U+0410-044F,U+0451,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2116,U+2190,U+2192}
@@ -149,25 +149,6 @@ footer p{max-width:60em}
 @media print{.top,.nav,footer,.actions,.bar-bottom{display:none!important}body{background:#fff;color:#000}}
 
 
-/* ---- refined motion system: reveal on entry, subtle stage depth ---- */
-.motion-reveal{opacity:1;transform:none}
-.motion-ready .motion-reveal{opacity:0;transform:translate3d(0,18px,0);transition:opacity 460ms var(--ease),transform 460ms var(--ease);transition-delay:var(--reveal-delay,0ms)}
-.motion-ready .motion-reveal.is-visible{opacity:1;transform:none}
-@keyframes art-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(1deg)}}
-.how{position:relative}
-.how::before{content:"";display:block;width:100%;height:2px;margin-bottom:28px;background:linear-gradient(90deg,var(--red) 0 18%,rgba(245,243,240,.18) 18% 100%)}
-.stages li{position:relative;overflow:hidden;transition:transform 260ms var(--ease),background 260ms var(--ease)}
-.stages li::after{content:"";position:absolute;right:-24px;bottom:-38px;width:110px;height:110px;border:1px solid rgba(245,243,240,.16);transform:rotate(45deg);transition:transform 350ms var(--ease)}
-.stages li:hover{transform:translateY(-5px)}
-.stages li:nth-child(even):hover{transform:translateY(16px)}
-.stages li:hover::after{transform:translate(-8px,-8px) rotate(60deg)}
-@media(max-width:760px){
- .stages li:hover,.stages li:nth-child(even):hover{transform:none}
-}
-@media(prefers-reduced-motion:reduce){
- .motion-ready .motion-reveal{opacity:1;transform:none;transition:none}
-}
-
 /* ---- P5 dimensional scene system: layered planes, paper depth, controlled 3D ---- */
 :root{--depth-red:0 12px 0 rgba(215,25,32,.92),0 22px 34px rgba(0,0,0,.34);--depth-paper:8px 8px 0 rgba(215,25,32,.9),16px 16px 0 rgba(245,243,240,.12);--scene-angle:-8deg}
 body{background-image:radial-gradient(ellipse at 82% 18%,rgba(215,25,32,.11),transparent 34%),linear-gradient(135deg,transparent 0 48%,rgba(255,255,255,.018) 48.1% 48.4%,transparent 48.5%),linear-gradient(315deg,transparent 0 70%,rgba(255,255,255,.025) 70.1% 70.35%,transparent 70.45%)}
@@ -183,8 +164,7 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
 .btn:hover,.btn:focus-visible{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--paper),14px 14px 0 rgba(215,25,32,.34)}
 .top{box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--red) 0 24%,var(--paper) 24% 24.5%,var(--red) 24.5% 100%)}
-.stages li,.tile,.target,.big,.loadout,.filters,.network-mini{transform-style:preserve-3d;backface-visibility:hidden}
-.stages li{box-shadow:7px 8px 0 rgba(215,25,32,.32),0 16px 28px rgba(0,0,0,.2)}
+.tile,.target,.big,.loadout,.filters,.network-mini{transform-style:preserve-3d;backface-visibility:hidden}
 .tile{box-shadow:5px 6px 0 rgba(0,0,0,.22)}
 .tile:has(input:checked){box-shadow:0 0 0 3px var(--paper),8px 10px 0 rgba(16,16,20,.48)}
 .motion-ready .tilt-card{transition:transform 180ms ease-out,box-shadow 180ms ease-out}
@@ -194,7 +174,7 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
 
 
 /* ---- layered 3D: parallax poster, cut-paper planes, interactive perspective ---- */
-.tilt-card{position:relative;transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(0);transform-style:preserve-3d;will-change:transform}
+.tilt-card{position:relative;transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(0);transform-style:preserve-3d}
 .tilt-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--shine-x,50%) var(--shine-y,50%),rgba(255,255,255,.14),transparent 44%);transition:opacity 180ms ease}
 .tilt-card.is-tilting{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(10px)}
 .tilt-card.is-tilting::after{opacity:1}
@@ -209,10 +189,7 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
  .tilt-card,.tilt-card.is-tilting{transform:none}
  .tilt-card::after{display:none}
 }
-@media(prefers-reduced-motion:reduce){
-}
 
-/* Keep the cursor lift additive to the layered parallax pose. */
 
 /* Navigation becomes a compact game-sector selector */
 .top{background:linear-gradient(100deg,#101014 0 72%,#19191f 72%);box-shadow:0 8px 24px rgba(0,0,0,.24)}
@@ -224,34 +201,13 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
 .menu a:hover::before{transform:skew(var(--skew)) scaleX(1)}
 @media(max-width:760px){.menu-open .menu a{font-size:clamp(2rem,8vw,2.6rem)}.menu-open .menu i{font-size:.85rem}}
 
-/* Academic Universe: independent camera, geometry and stable navigation. */
-.universe{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - 68px);display:grid;align-items:center;background:#101014;--sector:#d71920;--angle:-18deg}
-.universe[data-scene="02"]{--sector:#a92b40;--angle:22deg}
-.universe[data-scene="03"]{--sector:#8c2630;--angle:65deg}
-.universe[data-scene="04"]{--sector:#ad3535;--angle:110deg}
-.universe-back{position:absolute;inset:-25%;z-index:-1;background:repeating-linear-gradient(130deg,transparent 0 18px,#ffffff08 18px 19px),linear-gradient(112deg,var(--sector) 0 33%,#24242c 33% 55%,#101014 55%);transform:translate(var(--cx,0px),var(--cy,0px)) rotate(var(--angle));transition:transform .65s var(--ease),background .4s}
-.universe-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:24px;padding-block:38px 20px}
-.universe-kicker{font:700 .72rem var(--hd);letter-spacing:.17em;color:#fff}
-.universe h1{font:800 clamp(3.6rem,8vw,7.4rem)/.87 var(--hd);letter-spacing:-.04em;margin:20px 0;text-shadow:6px 6px #101014}
-.universe h1 em{font-style:normal;color:var(--paper)}
-.universe-intro{max-width:42ch;color:var(--paper);font-size:.92rem}
-.universe-links{display:grid;gap:8px;margin-top:22px}
-.universe-link{display:grid;grid-template-columns:32px 1fr 24px;align-items:center;gap:4px 10px;padding:12px 18px;background:#16161c;color:var(--paper);text-decoration:none;border-left:4px solid var(--red);transition:transform .25s var(--ease),background .25s,color .25s;min-height:60px}
-.universe-link b{font:800 clamp(1.3rem,3vw,2.1rem)/1 var(--hd);text-transform:uppercase}
-.universe-link span,.universe-link i{font:700 .85rem var(--hd);font-style:normal}
-.universe-link small{grid-column:2/4;font-size:.75rem;line-height:1.35}
-.universe-link.is-preview,.universe-link:hover,.universe-link:focus-visible{background:var(--paper);color:var(--ink);transform:translateX(10px);box-shadow:6px 6px var(--red)}
-.universe-link:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.universe-stage{min-width:0;display:grid;place-items:center;gap:20px;perspective:900px}
-.universe-camera{width:min(100%,440px);aspect-ratio:1;position:relative;display:grid;place-items:center;transform-style:preserve-3d;transform:translate3d(calc(var(--cx,0px) * -1),calc(var(--cy,0px) * -1),0) rotateY(-12deg);transition:transform .25s ease-out}
-.universe-ring{position:absolute;inset:5%;border:2px solid #ffffff55;border-radius:50%;transform:rotateX(58deg) rotateZ(var(--angle));transition:transform .7s var(--ease)}
-.ring-two{inset:0;border-style:dashed;border-color:#ef5864;transform:rotateY(62deg) rotateZ(var(--angle))}
-.universe-object{position:relative;width:58%;aspect-ratio:1;display:grid;place-content:center;text-align:center;background:#19191f;border:2px solid var(--paper);box-shadow:12px 15px var(--sector),24px 28px #ffffff18;transform:translateZ(45px) rotate(var(--angle));transition:transform .65s var(--ease),box-shadow .4s;clip-path:polygon(0 0,85% 0,100% 15%,100% 100%,15% 100%,0 85%)}
-.universe-object b{font:800 clamp(3rem,8vw,7rem)/.9 var(--hd)}
-.universe-object i{font:700 .6rem var(--hd);font-style:normal;letter-spacing:.12em}
-.universe-number{font:700 1.4rem var(--hd);color:#ff737b}
-.universe-satellite{position:absolute;top:15%;right:12%;width:18%;aspect-ratio:1;background:var(--sector);border:1px solid #fff;transform:translateZ(85px) rotate(var(--angle));transition:transform .7s var(--ease)}
-.universe-caption{background:var(--paper);color:var(--ink);padding:12px 18px;font-weight:700;max-width:100%;margin:0}
-.universe-status{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 24px;border-top:1px solid #ffffff44;padding-top:12px;font-size:.75rem;color:var(--paper)}
-@media(max-width:760px){.universe-layout{grid-template-columns:1fr;padding-block:24px;gap:18px}.universe h1{font-size:clamp(3.4rem,13vw,5.4rem)}.universe-stage{grid-row:2}.universe-camera{width:min(55vw,230px)}.universe-link{padding:10px 12px}.universe-link.is-preview,.universe-link:hover,.universe-link:focus-visible{transform:none}.universe-status{grid-column:1}.universe-back{inset:-45%}}
-@media(prefers-reduced-motion:reduce){.universe-back,.universe-camera,.universe-object,.universe-ring,.universe-satellite,.universe-link{transition:none!important}.universe-link{transform:none!important}}
+/* Motion 2.0. Only animate an entry after it intersects. */
+@media(prefers-reduced-motion:no-preference){
+ .motion-entry{animation:in-up 320ms var(--ease) backwards;animation-delay:var(--delay,0ms)}
+ .page-start .step:not([hidden])>.scene-h{view-transition-name:route}
+ .page-map h1{view-transition-name:atlas}
+ .page-disc h1.scene-h{view-transition-name:archive}
+ .page-about h1{view-transition-name:about}
+ ::view-transition-group(*){animation-duration:380ms;animation-timing-function:var(--ease)}
+ ::view-transition-old(*),::view-transition-new(*){object-fit:contain;object-position:left center}
+}

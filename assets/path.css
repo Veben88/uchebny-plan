@@ -1,34 +1,6 @@
-/* TeachMap × P5 — главная (постер) и путь из 4 этапов (миссия): плитки ЕГЭ, цели-направления, числа порогов, «План Б». */
-/* ---- главная ---- */
-.poster{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;min-height:calc(100vh - 67px);padding:28px 0 40px}
-.title{display:grid;gap:10px;margin:0 0 26px;font-size:clamp(3.2rem,8vw,7.2rem)}
-.title span{justify-self:start;display:inline-block;padding:4px 18px 2px;transform:skew(var(--skew)) rotate(-3deg)}
-.title span:nth-child(1){background:var(--paper);color:var(--ink);box-shadow:8px 8px 0 var(--red)}
-.title span:nth-child(2){background:var(--red);margin-left:8%;transform:skew(var(--skew)) rotate(2deg);box-shadow:-8px 8px 0 var(--paper)}
-.sub{display:inline-block;max-width:30em;margin:0 0 34px;padding:10px 18px;border-left:6px solid var(--red);font-size:1.15rem}
-.side{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:6px;max-width:440px;transform:rotate(-4deg)}
-.side a{display:flex;align-items:baseline;gap:14px;min-height:48px;padding:8px 16px;text-decoration:none;font:600 1.5rem/1 var(--hd);text-transform:uppercase;letter-spacing:.04em;color:var(--steel);
- transition:transform var(--t-fast) var(--ease),color var(--t-fast)}
-.side a i{font:700 .9rem/1 var(--hd);font-style:normal;color:var(--red-tx)}
-.side a:hover,.side a:focus-visible{color:var(--ink);background:var(--paper);transform:translateX(12px) skew(var(--skew));box-shadow:5px 5px 0 var(--red)}
-.art{width:100%;max-width:560px;justify-self:center}
-.art img{display:block;width:100%;height:auto}
-.how{padding:40px 0 70px}
-.how h2{font-size:2.6rem;margin:0 0 24px}
-.how h2 em{font-style:normal;color:var(--red)}
-.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.stages li{padding:20px 20px 22px;background:var(--panel);clip-path:polygon(0 0,100% 0,100% 82%,88% 100%,0 100%);min-height:170px}
-.stages li:nth-child(even){transform:translateY(22px)}
-.stages b{display:block;font:700 3rem/1 var(--hd);color:var(--red-tx)}
-.stages strong{display:block;font:700 1.35rem/1.1 var(--hd);text-transform:uppercase;margin:6px 0 8px}
-.stages span{color:var(--steel);font-size:.92rem}
-.how .actions{margin-top:44px}
-
 /* ---- миссия: шапка этапа ---- */
 .mission{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;padding-top:24px}
 .steps{display:flex;gap:12px;list-style:none;margin:0;padding:0 4px}
-.steps li{display:grid;place-items:center;width:36px;height:36px;transform:rotate(45deg);border:2px solid var(--steel);font:700 1rem/1 var(--hd)}
-.steps li span{transform:rotate(-45deg)}
 .steps li.done{background:var(--steel);color:var(--ink)}
 .steps li.now{background:var(--red);border-color:var(--red);box-shadow:3px 3px 0 var(--paper)}
 .stage-name{font:700 1.1rem/1.2 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:0}
@@ -123,12 +95,6 @@ details[open]{padding-bottom:14px}
 /* ---- телефон и планшет ---- */
 @media(max-width:980px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.samples{grid-template-columns:1fr 1fr}.dirs-grid{grid-template-columns:1fr}.loadout{order:-1}}
 @media(max-width:760px){
- .poster{grid-template-columns:1fr;min-height:0;padding:16px 0 30px}
- .art{order:-1;max-width:290px;margin:-4px auto -24px}
- .title{font-size:clamp(2.7rem,14vw,4rem)}
- .poster .btn{width:100%}
- .side{transform:none;max-width:none;margin-top:28px}
- .stages{grid-template-columns:1fr}.stages li:nth-child(even){transform:none}.stages li{min-height:0}
  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .tile{min-height:112px;padding:12px}
  .tile .nm{font-size:1.05rem}
@@ -150,27 +116,6 @@ details[open]{padding-bottom:14px}
  .samples{grid-template-columns:1fr}
 }
 
-
-/* ---- scene composition refresh ---- */
-.poster{min-height:min(820px,calc(100svh - 67px));}
-.poster>div:first-child{position:relative;z-index:1}
-.poster .kicker{display:flex;align-items:center;gap:12px}
-.poster .kicker::before{content:"";display:inline-block;width:28px;height:4px;background:var(--red)}
-.title{max-width:8ch}
-.title span{position:relative}
-.title span:nth-child(2)::after{content:"";position:absolute;right:-14px;top:-10px;width:18px;height:18px;background:var(--paper);transform:rotate(45deg)}
-.sub{max-width:28em;line-height:1.55}
-.side{border-left:1px solid rgba(245,243,240,.22);padding-left:12px}
-.side a{font-size:clamp(1.05rem,2vw,1.35rem)}
-.stages li{min-height:184px}
-.stages b{font-size:clamp(2.4rem,4vw,3rem)}
-@media(max-width:760px){
- .poster{min-height:0}
- .title{max-width:none}
- .title span{max-width:100%}
- .side{border-left:0;padding-left:0}
- .stages li{min-height:0}
-}
 
 /* ---- mission screen: dimensional tiles and layered dossier panels ---- */
 .mission{position:relative;margin:20px 0 28px;padding:18px 22px;background:linear-gradient(110deg,var(--panel),rgba(36,36,43,.72));border-left:5px solid var(--red);box-shadow:7px 7px 0 rgba(215,25,32,.28),14px 14px 0 rgba(245,243,240,.045)}
@@ -223,25 +168,22 @@ details[open]{padding-bottom:14px}
 
 
 /* ---- route sequence: mission control / Persona-inspired screen composition ---- */
-.mission{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tag steps" "progress progress";
-  align-items:center;gap:12px 24px;min-height:112px;padding:20px 24px 16px;
-  background:linear-gradient(112deg,rgba(215,25,32,.16),transparent 42%),linear-gradient(145deg,#292931,#17171d);
-  border:1px solid rgba(245,243,240,.12);border-left:6px solid var(--red);
-  box-shadow:10px 10px 0 rgba(215,25,32,.22),18px 18px 0 rgba(245,243,240,.035);
+.mission{display:grid;grid-template-columns:auto 1fr;gap:14px 28px;background:var(--panel);padding:16px 22px}
+.mission::before{display:none}
+.mission .tag{justify-self:start}
+.mission .stage-name{margin:0;grid-column:1/-1;font-size:.8rem}
+.mission .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mission .steps li{width:auto;height:auto;display:block;transform:none;border:0}
+.steps button{display:block;width:100%;min-height:46px;color:inherit;background:transparent;border:0;font:600 1rem var(--hd);padding:6px;cursor:pointer}
+.steps button:disabled{cursor:default;opacity:1}
+.steps button span{margin-right:5px}
+.steps .done button:hover{text-decoration:underline}
+.mission .steps .now{box-shadow:3px 3px var(--paper)}
+.matches{font:600 1rem var(--hd);border-left:4px solid var(--red);padding-left:12px}
+@media(max-width:980px){
+ .mission{grid-template-columns:1fr}
+ .steps button{font-size:.9rem}
 }
-.mission>.tag{grid-area:tag;justify-self:start}
-.mission .steps{grid-area:steps;display:flex;align-items:center;gap:7px;margin:0;padding:0;list-style:none}
-.mission .steps li{position:relative;display:grid;place-items:center;width:34px;height:34px;
-  border:1px solid rgba(245,243,240,.28);color:var(--steel);font:700 .9rem var(--hd);
-  transform:skew(-12deg);background:rgba(255,255,255,.035)}
-.mission .steps li span{transform:skew(12deg)}
-.mission .steps li.now{background:var(--red);border-color:var(--red);color:white;box-shadow:3px 3px 0 rgba(245,243,240,.8)}
-.mission .steps li.done{background:var(--paper);border-color:var(--paper);color:var(--ink)}
-.mission .steps li:not(:last-child)::after{content:"";position:absolute;left:calc(100% + 2px);width:5px;height:1px;background:var(--steel)}
-.mission .stage-name{grid-area:progress;margin:0;padding-top:10px;border-top:1px solid rgba(245,243,240,.13);
-  color:var(--paper);font:700 .82rem var(--hd);letter-spacing:.18em;text-transform:uppercase}
-.mission::before{content:"FIELD OPERATION  /  TM-04";right:16px;top:-10px;font-size:.62rem;letter-spacing:.16em}
 .step{min-height:390px;padding:30px clamp(0px,2vw,24px) 54px}
 .step[hidden]{display:none}
 .step>.hint{margin-top:4px;color:var(--steel);font-size:1.04rem}
@@ -282,10 +224,10 @@ details[open]{padding-bottom:14px}
   #s2 .loadout{position:relative;top:auto;order:-1}
 }
 @media(max-width:760px){
-  .mission{grid-template-columns:1fr;grid-template-areas:"tag" "steps" "progress";gap:12px;margin:14px 0 18px;padding:16px}
-  .mission .steps{justify-content:flex-start}
-  .mission .steps li{width:30px;height:30px}
-  .mission::before{right:10px;top:-9px;font-size:.55rem}
+  .mission{margin:14px 0;padding:12px;gap:10px}
+  .mission .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0}
+  .mission .steps button{text-align:left;font-size:.85rem}
+  .mission .stage-name{letter-spacing:.04em}
   .step{min-height:0;padding:18px 0 34px}
   .step>.scene-h{max-width:none;font-size:clamp(2.5rem,12vw,4rem)}
   .step>.hint{max-width:34ch;font-size:.96rem}
@@ -309,3 +251,18 @@ details[open]{padding-bottom:14px}
 @media(prefers-reduced-motion:reduce){
   .mission .steps li,.tile,.target,.big,.samples li{transition:none!important;transform:none!important}
 }
+@media(max-width:980px){
+ .matches{font-size:.84rem;margin:0}
+ .bar-bottom .count{font-size:.9rem;gap:6px;letter-spacing:.04em}
+}
+@media(max-width:760px){
+ .bar-bottom .matches{grid-row:2;grid-column:1/-1}
+ .tile .nm,.steps button{overflow-wrap:anywhere}
+ .bar-bottom .wrap{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-height:520px){.bar-bottom{position:relative}}
+@media(max-width:360px){
+ .tile{padding-inline:8px}
+ .tile .nm{font-size:.92rem;max-width:none;letter-spacing:0}
+}
+.tile{scroll-margin-block:90px 170px}
