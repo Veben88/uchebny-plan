@@ -309,7 +309,7 @@ def academic_map_page():
 <script type="application/json" id="mapdata">{data}</script>
 </div>'''
     return page("Карта дисциплин · TeachMap", "Интерактивная карта взаимосвязей дисциплин учебного плана", body,
-                active="map", scripts=("map.js",), css=("disc.css", "map.css"))
+                active="map", scripts=("map.js",), css=("map.css",))
 
 # ---- страница дисциплины ----
 def links_of(slug):
@@ -322,14 +322,22 @@ def load_block(it):
     h = it["hours"] or 0; lec, lab, pr, con = (it[k] or 0 for k in ("lec", "lab", "pr", "contact")); self_ = max(h - con, 0)
     other = con - lec - pr - lab if con > lec + pr + lab else 0
     segs = [(v, c, l) for v, c, l in ((lec, "s1", "лекции"), (pr, "s2", "практика"), (lab, "s3", "лабораторные"), (other, "s4", "другие занятия"), (self_, "s5", "самостоятельно")) if v]
-    bar = "".join(f'<i class="{c}" style="width:{v / h * 100:.1f}%"></i>' for v, c, l in segs) if h else ""
-    leg = "".join(f'<li><i class="{c}"></i>{E(l)}: {v} ч</li>' for v, c, l in segs)
-    room = [x for x in (f"лекции {lec}", f"практика {pr}", f"лабораторные {lab}") if not x.endswith(" 0")]
-    facts = [f'Всего {hours_words(it)}, {sem_words(it["sem"])}.',
-             f'В аудитории {con} {plural(con, "час", "часа", "часов")}' + (": " + ", ".join(room) if room else "") + f'; самостоятельно {self_}.',
-             f'Итог: {E(controls_words(it["controls"]) or "форма контроля не указана")}.']
-    return (f'<section class="dark"><h2>Нагрузка</h2>' + (f'<div class="bar" role="img" aria-label="Распределение часов: {E(", ".join(f"{l} {v} ч" for v, c, l in segs))}">{bar}</div><ul class="leg">{leg}</ul>' if h else "")
-            + '<ul class="facts">' + "".join(f"<li>{f}</li>" for f in facts) + '</ul></section>')
+    # The chart is decorative. All values remain available in the legend.
+    arcs, legend, offset = [], [], 0
+    for v, cls, label in segs:
+        if h:
+            arcs.append(f'<circle class="{cls}" cx="100" cy="100" r="79" pathLength="{h}" stroke-dasharray="{v} {h-v}" stroke-dashoffset="{-offset}"/>')
+        offset += v
+        legend.append(f'<li><i class="{cls}"></i>{label}<b>{v} ч</b></li>')
+    chart = (f'<div class="dial" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none">'
+             f'<circle cx="100" cy="100" r="97" stroke="#aaa" pathLength="120" stroke-dasharray=".22 1.78" stroke-width="5"/>'
+             f'<g stroke-width="20" transform="rotate(-90 100 100)">{"".join(arcs)}</g></svg>'
+             f'<b>{h}</b><span>{plural(h, "час", "часа", "часов")}</span></div>')
+    return (f'<section class="workload" id="load"><h2>Нагрузка</h2>'
+            f'<div class="breakdown">{chart}<ul class="leg">{"".join(legend)}</ul></div>'
+            f'<p class="totals">{hours_words(it)} · контактная работа {con} ч</p>'
+            f'<h3>Формы контроля</h3><p>{E(controls_words(it["controls"]) or "Не указаны")}</p></section>')
+
 def students_block(slug, c):
     r = RATINGS.get(slug); nn = (r or {}).get("n", 0); scope = E(CONFIG.get("ratings_scope") or "студенты, прошедшие предмет")
     if r and nn >= MIN_N:
@@ -342,58 +350,63 @@ def students_block(slug, c):
 def links_block(slug):
     up, dn = links_of(slug)
     if not (up or dn): return ""
-    def nodes(items, side):
-        out = []
-        for s, typ, why in items[:4]:
-            out.append(
-                f'<a class="net-node {side}" href="{s}.html" title="{E(why)}">'
-                f'<span class="net-kind">{LT[typ]}</span><b>{E(title_of(BY[s]))}</b>'
-                f'<small>{E(str(BY[s]["sem"]))} семестр</small></a>'
-            )
-        if len(items) > 4:
-            out.append(f'<p class="net-more">Ещё связей: {len(items) - 4}</p>')
-        return "".join(out)
-    center = f'<div class="net-current"><span>ТЕКУЩАЯ ДИСЦИПЛИНА</span><b>{E(title_of(BY[slug]))}</b><small>{E(str(BY[slug]["sem"]))} семестр</small></div>'
-    up_html = nodes(up, "incoming") or '<p class="net-empty">Связи не указаны</p>'
-    dn_html = nodes(dn, "outgoing") or '<p class="net-empty">Связи не указаны</p>'
-    return (
-        '<section class="dark network-mini"><h2>Карта связей</h2>'
-        '<p class="muted">Как эта дисциплина связана с другими предметами учебного плана.</p>'
-        '<div class="net-legend"><span><i class="need"></i>Нужен как основа</span><span><i class="helps"></i>Помогает</span></div>'
-        '<div class="net-grid">'
-        f'<div class="net-column"><h3>ОПИРАЕТСЯ НА</h3>{up_html}</div>'
-        f'<div class="net-center">{center}</div>'
-        f'<div class="net-column"><h3>ПОМОГАЕТ ИЗУЧАТЬ</h3>{dn_html}</div>'
-        '</div><p class="net-note">Связи предложены командой проекта по содержанию дисциплин; это не официальные пререквизиты учебного плана.</p></section>'
-    )
+
+    def column(label, items):
+        if not items: return ""
+        cards = "".join(
+            f'<li><a class="net-node" href="{s}.html"><span>{E(sem_words(BY[s]["sem"]))} · {LT[typ]}</span>'
+            f'<b>{E(title_of(BY[s]))}</b></a><p>{E(why)}</p></li>' for s, typ, why in items)
+        return f'<div><h3>{label}</h3><ul>{cards}</ul></div>'
+
+    return (f'<section class="desk-links" id="connections"><h2>Связи дисциплины</h2>'
+            f'<a class="atlas-jump" href="../academic-map.html?subject={E(slug)}">Открыть в атласе →</a>'
+            f'<div class="connections">{column("На что опирается", up)}{column("Где пригодится", dn)}</div>'
+            '<p class="muted">Команда проекта предложила связи по содержанию дисциплин. За официальными требованиями обращайся к учебному плану.</p></section>')
+
 
 def disc_page(it):
-    """Досье дисциплины: шапка (код, название, семестр, нагрузка, статус), основная колонка (описание, назначение, значение для профессии,
-    темы, пример задания, отзывы), боковая (нагрузка, «до и после», источник и статус сверки, «Стало ли понятнее?»)."""
+    """Subject desk with native disclosures and direct links to related courses."""
     s = it["slug"]; c = CARDS[s]; st = c["status"]; name = title_of(it)
     what = c["what"] or c["brief"]; learn = blist(c["learn"]); th = tlist(c["themes"])
-    meta = [sem_words(it["sem"]), hours_words(it)] + ([E(controls_words(it["controls"]))] if it["controls"] else [])
-    head = (f'<p class="crumbs"><a class="back" href="../disciplines.html">◀ Вернуться в архив</a><span class="dossier-sector">SECTOR 03 / SUBJECT FILE</span></p>'
-            f'<header class="dhead dossier-hero"><div class="dossier-index"><span>DISCIPLINE</span><b>{E(it["idx"])}</b><i>TM / {E(DIR["code"])}</i></div>'
-            f'<div class="dossier-title"><p class="kicker">АКАДЕМИЧЕСКОЕ ДОСЬЕ · {E(sem_words(it["sem"]))}</p><h1>{E(name)}</h1>'
-            f'<ul class="dmeta">{"".join(f"<li>{m}</li>" for m in meta)}<li class="st">{E(STATUS[st].split(":")[0])}</li></ul></div>'
-            f'<div class="dossier-seal" aria-hidden="true"><b>TM</b><span>KNOWLEDGE<br>ARCHIVE</span><i>03—{E(it["idx"])}</i></div></header>')
-    main = [f'<section class="paper"><h2>Что это</h2><p>{E(what)}</p></section>' if what else '<section class="paper"><h2>Что это</h2><p class="muted">Описание этой дисциплины готовится. Нагрузка — из учебного плана.</p></section>']
-    if learn: main.append(f'<section class="paper"><h2>Чему научишься</h2><ul>{"".join(f"<li>{E(x)}</li>" for x in learn)}</ul></section>')
-    if c["why"]: main.append(f'<section class="paper"><h2>Зачем в профессии</h2><p>{E(c["why"])}</p></section>')
-    if th: main.append(f'<details><summary>Темы курса</summary><ul>{"".join(f"<li>{E(x)}</li>" for x in th)}</ul></details>')
-    if c["example"]: main.append(f'<details><summary>Пример задания</summary><p>{E(c["example"])}</p>' + (f'<p><b>Что это показывает:</b> {E(c["answer"])}</p>' if c["answer"] else "") + '</details>')
+    network = links_block(s)
+    # A different wireframe for each starting semester, rendered without JS.
+    loops = "".join(f'<ellipse cx="145" cy="128" rx="97" ry="{32 + 3 * start_sem(it["sem"])}" transform="rotate({i * 7.5} 128 128)"/>' for i in range(48))
+    art = (f'<svg class="rosette" viewBox="0 0 256 256" aria-hidden="true" fill="none" stroke="currentColor">'
+           f'<circle cx="128" cy="128" r="124" stroke-dasharray="1 6" stroke-width="4"/>{loops}</svg>')
+    head = (f'<nav class="crumbs" aria-label="Навигация по дисциплине"><a href="../disciplines.html">← В архив</a>'
+            f'<a href="#materials">Материалы</a><a href="#load">Нагрузка</a>'
+            + ('<a href="#practice">Задание</a>' if c["example"] else '')
+            + ('<a href="#connections">Связи</a>' if network else '') +
+            f'</nav><header class="desk-hero"><div><p class="file-no">{E(it["idx"])} · {E(it["type"])}</p>'
+            f'<h1>{E(name)}</h1><p class="file-meta"><span>{E(sem_words(it["sem"]))}</span>'
+            f'<span>{hours_words(it)}</span><span>{E(STATUS[st].split(":")[0])}</span></p></div>{art}</header>')
+
+    def sheet(label, content):
+        return f'<details><summary>{label}</summary><div class="sheet">{content}</div></details>'
+
+    intro = E(what) if what else "Описание этой дисциплины готовится. Нагрузка взята из учебного плана."
+    main = [f'<section class="notes" id="materials"><h2>О дисциплине</h2><p>{intro}</p>']
+    if c["why"]: main.append(f'<h3>Зачем в профессии</h3><p>{E(c["why"])}</p>')
+    if learn: main.append(f'<h3>Чему научишься</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in learn)}</ul>')
+    if th: main.append(sheet("Темы курса", '<ol>' + "".join(f"<li>{E(x)}</li>" for x in th) + '</ol>'))
+    for key, label in (("acts", "На занятиях"), ("tools", "Инструменты"), ("assess", "Как проверяют")):
+        if c[key]: main.append(sheet(label, "".join(f"<p>{E(x)}</p>" for x in blist(c[key]))))
+    main.append('</section>')
+    if c["example"]:
+        answer = sheet("Разбор задания", f'<p>{E(c["answer"])}</p>') if c["answer"] else ""
+        main.append(f'<section class="notes practice" id="practice"><h2>Пример задания</h2><p>{E(c["example"])}</p>{answer}</section>')
     main.append(students_block(s, c))
     if st == "сверено":
         chk = ('<p>Сверено с рабочей программой' + (f' · {E(c["on"])}' if c["on"] else "") + '.</p><p class="muted">Текст подготовлен с помощью ИИ-ассистента и сверен студентом с рабочей программой'
                + (f': {E(c["src"])}' if c["src"] else "") + (f'; версия плана: {E(c["planver"])}' if c["planver"] else "") + '.</p>')
     else:
         chk = f'<p class="muted">{E(STATUS[st])}. Нагрузка и формы контроля взяты из учебного плана без изменений.</p>'
-    side = [load_block(it), links_block(s), f'<section class="dark"><h2>Источник и статус</h2>{chk}</section>']
+    side = [load_block(it), f'<section class="dark"><h2>Источник и статус</h2>{chk}</section>']
     if FEEDBACK_URL: side.append(f'<section class="fb" id="fb" data-slug="{s}"></section><p class="err-link"><a href="../feedback.html?d={s}">Сообщить об ошибке</a></p>')
     elif CONTACT: side.append(f'<p>Нашли ошибку? Напишите: {E(CONTACT)}</p>')
-    body = (f'<article class="wrap disc dossier-page" data-slug="{s}">{head}<div class="dossier"><div class="dmain"><div class="dossier-column-label"><span>01 / INTEL</span><b>ПРОФИЛЬ ДИСЦИПЛИНЫ</b></div>{"".join(main)}</div>'
-            f'<aside class="dside" aria-label="Нагрузка, связи и сверка"><div class="dossier-column-label"><span>02 / STATUS</span><b>ПАРАМЕТРЫ</b></div>{"".join(x for x in side if x)}</aside></div></article>')
+    body = (f'<article class="wrap disc desk" data-slug="{s}">{head}<div class="desk-grid">'
+            f'<div class="dmain">{"".join(main)}</div><aside class="dside" aria-label="Нагрузка и сверка">{"".join(side)}</aside></div>'
+            f'{network}</article>')
     extra = (f'<meta name="ratings-url" content="{E(RATINGS_URL)}">' if RATINGS_URL else "") + (f'<meta name="feedback-url" content="{E(FEEDBACK_URL)}"><meta name="feedback-page" content="../feedback.html">' if FEEDBACK_URL else "")
     scripts = (("live.js",) if RATINGS_URL else ()) + (("feedback.js",) if FEEDBACK_URL else ())
     return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra, css=("disc.css",))

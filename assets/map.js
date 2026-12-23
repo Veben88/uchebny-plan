@@ -175,7 +175,8 @@
   // Focus mode uses the same directed edges as the semester grid.
   var get = function (id) { return document.getElementById(id); };
   var sky = get('sky'), sun = get('sun'), results = get('matches-list');
-  var current = byId['b1-o-18-01'] || data.nodes[0];
+  var subject = new URLSearchParams(location.search).get('subject');
+  var current = data.nodes.find(function (n) { return n.id === subject; }) || byId['b1-o-18-01'] || data.nodes[0];
   var trail = [], offset = 0;
   function centerSky() {
     var box = sky.parentElement;
