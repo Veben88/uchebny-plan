@@ -1,18 +1,19 @@
 /* Interactive curriculum relationship atlas. No dependencies. */
 (function () {
   'use strict';
-  var dataEl = document.getElementById('mapdata');
+  var get = function (id) { return document.getElementById(id); };
+  var dataEl = get('mapdata');
   if (!dataEl) return;
   var data;
   try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
-  var viewport = document.getElementById('map-viewport');
-  var canvas = document.getElementById('map-canvas');
-  var svg = document.getElementById('map-edges');
-  var columns = document.getElementById('map-columns');
-  var nodesBox = document.getElementById('map-nodes');
-  var search = document.getElementById('map-search');
-  var type = document.getElementById('map-type');
-  var count = document.getElementById('map-count');
+  var viewport = get('map-viewport');
+  var canvas = get('map-canvas');
+  var svg = get('map-edges');
+  var columns = get('map-columns');
+  var nodesBox = get('map-nodes');
+  var search = get('map-search');
+  var type = get('map-type');
+  var count = get('map-count');
   var byId = {};
   data.nodes.forEach(function (n) { byId[n.id] = n; });
   var sems = Array.from(new Set(data.nodes.map(function (n) { return n.sem; }))).sort(function (a,b) { return a-b; });
@@ -63,10 +64,8 @@
         a.appendChild(make('span', 'map-node-code', n.idx));
         a.appendChild(make('b', 'map-node-title', n.title));
         a.appendChild(make('small', 'map-node-meta', n.type));
-        a.addEventListener('pointerenter', function () { highlight(n.id); });
-        a.addEventListener('focus', function () { highlight(n.id); });
-        a.addEventListener('pointerleave', function () { if (!pinned) clearHighlight(); });
-        a.addEventListener('blur', function () { if (!pinned) clearHighlight(); });
+        a.onpointerenter = a.onfocus = function () { highlight(n.id); };
+        a.onpointerleave = a.onblur = function () { if (!pinned) clearHighlight(); };
         a.addEventListener('click', function (e) {
           if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
           pinned = n.id;
@@ -100,13 +99,13 @@
       if (l.to === id) connected[l.from] = true;
     });
     anchors.forEach(function (a) {
-      var key = a.getAttribute('data-id');
+      var key = a.dataset.id;
       a.classList.toggle('is-active', key === id);
       a.classList.toggle('is-connected', !!connected[key]);
       a.classList.toggle('is-muted', key !== id && !connected[key]);
     });
     paths.forEach(function (p) {
-      var active = p.getAttribute('data-from') === id || p.getAttribute('data-to') === id;
+      var active = p.dataset.from === id || p.dataset.to === id;
       p.classList.toggle('is-active', active);
       p.classList.toggle('is-muted', !active);
     });
@@ -138,12 +137,12 @@
     var visible = {};
     anchors.forEach(function (a) {
       var ok = !q || a.getAttribute('data-q').indexOf(q) >= 0;
-      a.hidden = !ok; visible[a.getAttribute('data-id')] = ok;
+      a.hidden = !ok; visible[a.dataset.id] = ok;
     });
     var shown = 0;
     paths.forEach(function (p) {
-      var ok = visible[p.getAttribute('data-from')] && visible[p.getAttribute('data-to')] &&
-        (kind === 'all' || p.getAttribute('data-type') === kind);
+      var ok = visible[p.dataset.from] && visible[p.dataset.to] &&
+        (kind === 'all' || p.dataset.type === kind);
       p.classList.toggle('is-filtered', !ok);
       if (ok) shown++;
     });
@@ -162,18 +161,17 @@
     get('zoom-in').disabled = scale >= 1.35;
     get('zoom-out').disabled = scale <= .65;
     centerSky();
-    document.getElementById('zoom-reset').textContent = Math.round(scale * 100) + '%';
+    get('zoom-reset').textContent = Math.round(scale * 100) + '%';
   }
   search.addEventListener('input', apply);
   type.addEventListener('change', function () { offset = 0; apply(); });
-  document.getElementById('zoom-in').addEventListener('click', function () { setScale(scale + .1); });
-  document.getElementById('zoom-out').addEventListener('click', function () { setScale(scale - .1); });
-  document.getElementById('zoom-reset').addEventListener('click', function () { setScale(1); viewport.scrollTo({ left: 0, top: 0, behavior: 'instant' }); pinned = ''; clearHighlight(); });
+  get('zoom-in').addEventListener('click', function () { setScale(scale + .1); });
+  get('zoom-out').addEventListener('click', function () { setScale(scale - .1); });
+  get('zoom-reset').addEventListener('click', function () { setScale(1); viewport.scrollTo({ left: 0, top: 0, behavior: 'instant' }); pinned = ''; clearHighlight(); });
   viewport.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { pinned = ''; clearHighlight(); search.value = ''; type.value = 'all'; apply(); }
   });
   // Focus mode uses the same directed edges as the semester grid.
-  var get = function (id) { return document.getElementById(id); };
   var sky = get('sky'), sun = get('sun'), results = get('matches-list');
   var subject = new URLSearchParams(location.search).get('subject');
   var current = data.nodes.find(function (n) { return n.id === subject; }) || byId['b1-o-18-01'] || data.nodes[0];

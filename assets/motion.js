@@ -17,6 +17,41 @@
     hub.addEventListener('pointerover', preview);
   }
 
+  // Match a visible course link to the other document. No interception of clicks.
+  function stage(event) {
+    var vt = event.viewTransition;
+    if (!vt) return;
+    if (reduced.matches) return vt.skipTransition();
+    var swap = event.type === 'pageswap';
+    var nav = swap ? event.activation : window.navigation?.activation;
+    var url = (swap ? nav?.entry : nav?.from)?.url;
+    if (!url) return;
+    var root = document.documentElement;
+    var here = location.pathname, other = new URL(url).pathname;
+    var course = /\/d\/[^/]+\.html$/;
+    if (!course.test(here) && !course.test(other)) return;
+    var pair = here + ' ' + other;
+    var kind = pair.includes('/academic-map.html') ? 'orbit' :
+      pair.includes('/disciplines.html') ? 'folder' :
+      course.test(here) && course.test(other) ? 'course' : '';
+    if (!kind) return;
+    var scope = document.querySelector('dialog[open]') || document;
+    var item = (swap || scrollY || kind === 'folder') && Array.from(scope.querySelectorAll('a')).find(function (a) {
+      if (a.pathname !== other || !a.matches('.file-link,.open-file,.net-node,.atlas-jump,.map-node,#case-body a')) return false;
+      var r = a.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    });
+    var target = (item && item.closest('.folder,dialog,#dossier')) || item || document.querySelector('.desk-hero,#sun');
+    root.dataset.cut = kind;
+    if (target) target.dataset.shared = '';
+    vt.finished.finally(function () {
+      delete root.dataset.cut;
+      if (target) delete target.dataset.shared;
+    });
+  }
+  window.addEventListener('pageswap', stage);
+  window.addEventListener('pagereveal', stage);
+
   // Delegate to support dynamically rendered cards, with one frame per paint.
   var active, frame;
   function reset() {
@@ -32,7 +67,7 @@
   document.documentElement.classList.add('motion-ready');
   document.addEventListener('pointermove', function (e) {
     if (reduced.matches || !pointer.matches || e.pointerType === 'touch') return;
-    var plane = hub ? e.target.closest('.universe') : e.target.closest('.drow a,.samples a,.net-node,.map-node');
+    var plane = hub ? e.target.closest('.universe') : e.target.closest('.samples a,.net-node,.map-node');
     if (active !== plane) reset();
     if (!plane || frame) return;
     active = plane;

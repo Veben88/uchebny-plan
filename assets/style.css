@@ -211,3 +211,35 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:18%;
  ::view-transition-group(*){animation-duration:380ms;animation-timing-function:var(--ease)}
  ::view-transition-old(*),::view-transition-new(*){object-fit:contain;object-position:left center}
 }
+
+/* Cross-document scenes. The browser handles navigation and scroll restoration. */
+@media(prefers-reduced-motion:no-preference){
+ html[data-cut] [data-shared]{view-transition-name:subject}
+ html[data-cut] :is(.page-disc h1.scene-h,.page-map h1){view-transition-name:none}
+ html[data-cut] .top{view-transition-name:mast}
+ html[data-cut]::view-transition-group(mast){z-index:3}
+ html[data-cut]::view-transition-group(subject){z-index:2;animation-duration:550ms;animation-timing-function:cubic-bezier(.27,.76,.17,1)}
+ html[data-cut]::view-transition-image-pair(subject){perspective:1000px;overflow:visible}
+ html[data-cut]::view-transition-old(subject),
+ html[data-cut]::view-transition-new(subject){width:100%;height:100%;object-position:center;mix-blend-mode:normal;backface-visibility:hidden}
+ html[data-cut]::view-transition-old(subject){animation:file-close 240ms ease-in both}
+ html[data-cut]::view-transition-new(subject){animation:file-open 330ms 220ms var(--ease) both}
+ html[data-cut]::view-transition-group(root){background:var(--ink)}
+ html[data-cut]::view-transition-old(root){animation:recede 400ms ease-in both}
+ html[data-cut]::view-transition-new(root){animation:vt-in 490ms 65ms var(--ease) both}
+ html[data-cut=folder]::view-transition-new(root){animation-name:paper-cut}
+ html[data-cut=folder]::view-transition-group(root){background:#991222}
+ html[data-cut=course]::view-transition-old(root){animation-name:slide-away}
+ html[data-cut=course]::view-transition-new(root){animation-name:slide-in}
+ html[data-cut=orbit]::view-transition-new(root){animation-name:dive}
+ html[data-cut=orbit]::view-transition-new(subject){animation-name:orbit-in}
+ @keyframes file-close{to{opacity:0;transform:rotateX(-42deg) rotateZ(-5deg) scale(.93)}}
+ @keyframes file-open{from{opacity:0;transform:rotateX(35deg) rotateZ(4deg) scale(.91)}}
+ @keyframes recede{to{opacity:0;transform:scale(.92)}}
+
+ @keyframes paper-cut{from{clip-path:polygon(0 100%,0 100%,0 100%,0 100%)}to{clip-path:polygon(0 -35%,135% -35%,135% 100%,0 100%)}}
+ @keyframes slide-away{to{opacity:0;transform:perspective(1300px) translateX(-24%) rotateY(18deg) scale(.84)}}
+ @keyframes slide-in{from{opacity:0;transform:perspective(1300px) translateX(25%) rotateY(-16deg) scale(.9)}}
+ @keyframes dive{from{opacity:0;transform:scale(1.26) rotate(-4deg);clip-path:circle(18%)}to{clip-path:circle(80%)}}
+ @keyframes orbit-in{from{opacity:0;transform:rotateZ(24deg) scale(.4)}}
+}
