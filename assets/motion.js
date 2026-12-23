@@ -11,8 +11,13 @@
       if (!link || link.dataset.sector === hub.dataset.scene) return;
       links.forEach(function (item) { item.classList.toggle('is-preview', item === link); });
       hub.dataset.scene = link.dataset.sector;
-      hub.querySelector('.sector b').textContent = hub.dataset.scene;
     }
+    hub.addEventListener('keydown', function (e) {
+      var i = Array.from(links).indexOf(e.target);
+      if (i < 0 || !['ArrowUp','ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      links[(i + (e.key === 'ArrowUp' ? -1 : 1) + links.length) % links.length].focus();
+    });
     hub.addEventListener('focusin', preview);
     hub.addEventListener('pointerover', preview);
   }
@@ -23,13 +28,6 @@
     if (!vt) return;
     if (reduced.matches) return vt.skipTransition();
     var swap = event.type === 'pageswap';
-    // Remove the real layers after their live snapshots finish.
-    var impact = !swap && document.querySelector('.impact');
-    if (impact) {
-      var clear = () => delete impact.dataset.on;
-      vt.finished.then(clear, clear);
-      impact.dataset.on = '';
-    }
     var nav = swap ? event.activation : window.navigation?.activation;
     var url = (swap ? nav?.entry : nav?.from)?.url;
     if (!url) return;

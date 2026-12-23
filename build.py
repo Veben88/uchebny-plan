@@ -115,7 +115,7 @@ def min_js(src):
 ASSETS = ("style.css", "archive.css", "hub.css", "path.css", "disc.css", "map.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "map.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
 ASSET_V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ASSETS if (ROOT / "assets" / f).exists())).hexdigest()[:8]
 
-NAV = (("start", "start.html", "Маршрут"), ("map", "academic-map.html", "Атлас"), ("disc", "disciplines.html", "Архив"), ("about", "about.html", "Данные"))
+NAV = (("start", "start.html", "Маршрут"), ("map", "academic-map.html", "Атлас"), ("disc", "disciplines.html", "Архив"), ("about", "about.html", "О проекте"))
 def header(b, active):
     items = "".join(f'<li><a href="{b}{h}"{" aria-current=page" if k == active else ""}><i>0{n}</i>{E(t)}</a></li>' for n, (k, h, t) in enumerate(NAV, 1))
     return (f'<header class="top"><div class="wrap"><a class="logo" href="{b}index.html" aria-label="TeachMap — на главную"><b>TEACH</b><i>MAP</i></a>'
@@ -128,75 +128,42 @@ def footer(b):
             f'и консультацию приёмной комиссии.</p><p class="fl">{"".join(links)}</p>'
             f'<p><button type="button" class="link" id="bigfont" aria-pressed="false">Крупный шрифт</button></p>'
             + (f'<p>Контакты: {E(CONTACT)}</p>' if CONTACT else "") + '</div></footer>')
-def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noindex=False, css=(), subject_code=""):
+def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noindex=False, css=()):
     b = "../" * depth
     metas = "".join(f'<meta name="{n}" content="{E(v)}">' for n, v in (("tm-metrics", METRICS_URL), ("tm-reg", REG_URL)) if v)
-    # These layers are captured only during an incoming document transition.
-    labels = {"start": ("01", "Маршрут"), "map": ("02", "Атлас"),
-              "disc": ("03", "Архив"), "about": ("04", "О проекте")}
-    stamp = ("00", "TeachMap") if 'hub.css' in css else labels.get(active)
-    if subject_code: stamp = (subject_code, "Досье")
-    impact = ""
-    if stamp:
-        code, label = stamp
-        impact = (f'<div class="impact" aria-hidden="true" inert><div class="rip"></div>'
-                  f'<div class="print"><div><small>TM / {E(code)}</small><b>{label}</b></div></div></div>')
-    effects = ' blocking="render"' if impact else ""
-    motion = f'<script src="{b}assets/motion.js?v={ASSET_V}" defer{effects}></script>'
+    motion = f'<script src="{b}assets/motion.js?v={ASSET_V}" defer blocking="render"></script>'
     js = "".join(f'<script src="{b}assets/{s}?v={ASSET_V}" defer></script>' for s in ("app.js",) + tuple(scripts))
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(title)}</title><meta name="description" content="{E(desc)}">' + ('<meta name="robots" content="noindex">' if noindex else "")
-            + f'<meta name="theme-color" content="#101014"><link rel="icon" type="image/svg+xml" href="{b}assets/logo-icon.svg">'
+            + f'<meta name="theme-color" content="#031344"><link rel="icon" type="image/svg+xml" href="{b}assets/logo-icon.svg">'
             f'<link rel="preload" href="{b}assets/fonts/oswald-cyrillic.woff2" as="font" type="font/woff2" crossorigin>'
             f'<link rel="preload" href="{b}assets/fonts/montserrat-core.woff2" as="font" type="font/woff2" crossorigin>'
             + "".join(f'<link rel="stylesheet" href="{b}assets/{c}?v={ASSET_V}">' for c in ("style.css",) + tuple(css)) + f'{metas}{extra_head}{motion}'
             '<script>try{if(localStorage.getItem("tm-big")==="1")document.documentElement.classList.add("big")}catch(e){}</script></head><body>'
-            f'<a class="skip" href="#main">К содержимому</a>{header(b, active)}<main id="main" class="page-{active}">{body}</main>{footer(b)}{impact}{js}</body></html>')
+            f'<a class="skip" href="#main">К содержимому</a>{header(b, active)}<main id="main" class="page-{active}">{body}</main>{footer(b)}{js}</body></html>')
 
-# ---- главная: постер «Куда поступить?», 4 этапа ----
+# ---- главная: подводная сцена и четыре раздела ----
 def home_page():
     """Academic Universe: direct navigation, no JavaScript required."""
     sectors = [
-        ("01", "start.html", "Начать путь", "Выбери ЕГЭ и исследуй доступные направления."),
-        ("02", "academic-map.html", "Атлас знаний", "Проследи связи между дисциплинами."),
+        ("01", "start.html", "Маршрут", "Выбери ЕГЭ и исследуй доступные направления."),
+        ("02", "academic-map.html", "Атлас", "Проследи связи между дисциплинами."),
         ("03", "disciplines.html", "Архив", "Изучи темы, нагрузку и примеры заданий."),
         ("04", "about.html", "О проекте", "Источники, методика и статус данных."),
     ]
-    links = "".join(f'<a class="universe-link{" is-preview" if n == "01" else ""}" href="{url}" data-sector="{n}"><span>{n}</span><b>{E(label)}</b><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 17L17 3M4 3H17V16"/></svg></i><small>{E(desc)}</small></a>' for n,url,label,desc in sectors)
+    links = "".join(
+        f'<a class="universe-link{" is-preview" if n == "01" else ""}" href="{url}" data-sector="{n}">'
+        f'<b><i aria-hidden="true">{n}</i>{E(label)}</b><small>{E(desc)}</small></a>'
+        for n, url, label, desc in sectors)
     body = (
-        '<section class="universe" data-scene="01"><div class="universe-back" aria-hidden="true"></div>'
-        '<div class="universe-layout wrap"><div class="universe-menu">'
-        '<p class="universe-kicker">ACADEMIC UNIVERSE</p>'
-        '<h1>Твоё<br><em>будущее.</em></h1>'
-        '<p class="universe-intro">Выбери свой маршрут в Политехническом институте ДВФУ.</p>'
-        f'<nav class="universe-links" aria-label="Разделы TeachMap">{links}</nav></div>'
-        '''<div class="universe-stage" aria-hidden="true"><div class="universe-camera">
-        <div class="planet"></div>
-        <svg class="orbit" viewBox="0 0 600 600" fill="none" stroke="currentColor">
-          <defs><path id="star" d="M0 -22Q2 -2 17 0Q2 2 0 22Q-2 2 -17 0Q-2 -2 0 -22" fill="currentColor"/></defs>
-          <circle cx="300" cy="300" r="261" stroke-dasharray="1 9" stroke-width="7"/>
-          <circle cx="300" cy="300" r="278" opacity=".36"/>
-          <g transform="rotate(-27 300 300)">
-            <ellipse cx="300" cy="300" rx="353" ry="113" stroke-width="2"/>
-            <ellipse cx="300" cy="300" rx="395" ry="137" opacity=".5"/>
-            <circle cx="62" cy="217" r="9" fill="#101014" stroke-width="4"/>
-            <circle cx="565" cy="375" r="8" fill="currentColor"/>
-          </g>
-          <use href="#star" x="170" y="71"/><use href="#star" x="476" y="485"/>
-          <use href="#star" x="58" y="394"/><use href="#star" x="514" y="102"/>
-        </svg>
-        <svg class="flight" viewBox="0 0 600 600" fill="var(--paper)">
-          <path d="M13 278L561 90 340 471 229 371 150 419 172 328Z" fill="#101014" stroke="#101014" stroke-width="15"/>
-          <path d="M13 278L561 90 172 328Z"/>
-          <path d="M172 328L561 90 213 356 150 419Z" fill="#999ba8"/>
-          <path d="M213 356L561 90 340 471Z"/>
-          <path d="M213 356L254 392 150 419Z" fill="#585966"/>
-          <path d="M213 356L561 90 251 390Z" fill="#d6d4d1"/>
-          <path d="M319 437l31-5-10 18Z" fill="#e11"/>
-        </svg>
-        </div><span class="sector">СЕКТОР / <b>01</b></span></div>'''
-        f'<div class="universe-status"><span>{len(ITEMS)} дисциплин</span><span>{len(SUBJECTS["subjects"])} предметов ЕГЭ</span><span>Исследовательский проект</span></div>'
-        '</div></section>'
+        '<section class="universe" data-scene="01">'
+        '<div class="surface" aria-hidden="true"></div>'
+        '<div class="diver"><img src="assets/diver.webp" width="540" height="810" alt="" fetchpriority="high"></div>'
+        '<div class="foam" aria-hidden="true"></div>'
+        '<h1>Teach<em>Map</em><small>Политехнический институт ДВФУ</small></h1>'
+        f'<nav class="universe-links" aria-label="Разделы TeachMap">{links}</nav>'
+        f'<p class="count">{len(ITEMS)} дисциплин · {len(SUBJECTS["subjects"])} предметов ЕГЭ</p>'
+        '</section>'
     )
     return page(f"TeachMap — интерактивная навигация · {INST}", "Исследуй направления поступления, карту дисциплин и учебную программу", body, css=("hub.css",))
 
@@ -421,7 +388,7 @@ def disc_page(it):
             f'{network}</article>')
     extra = (f'<meta name="ratings-url" content="{E(RATINGS_URL)}">' if RATINGS_URL else "") + (f'<meta name="feedback-url" content="{E(FEEDBACK_URL)}"><meta name="feedback-page" content="../feedback.html">' if FEEDBACK_URL else "")
     scripts = (("live.js",) if RATINGS_URL else ()) + (("feedback.js",) if FEEDBACK_URL else ())
-    return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra, css=("disc.css",), subject_code=it["idx"])
+    return page(f"{clean(it['name'])}: что изучают и какая нагрузка · TeachMap", what or clean(it["name"]), body, depth=1, active="disc", scripts=scripts, extra_head=extra, css=("disc.css",))
 
 # ---- о проекте ----
 def scene(kicker, title, lead="", em=""):
@@ -543,6 +510,7 @@ def redirect_page(to):
 def build():
     if OUT.exists(): shutil.rmtree(OUT)
     (OUT / "d").mkdir(parents=True); (OUT / "assets" / "fonts").mkdir(parents=True)
+    shutil.copy(ROOT / "assets/diver.webp", OUT / "assets/diver.webp")
     for f in ASSETS + ("logo-icon.svg", "icons.svg", "art.svg"):
         src = ROOT / "assets" / f
         if not src.exists(): continue
