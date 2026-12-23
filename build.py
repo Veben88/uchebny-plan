@@ -112,7 +112,7 @@ def min_css(src):
     return ''.join(out).strip()
 def min_js(src):
     return '\n'.join(l for l in (x.strip() for x in src.splitlines()) if l and not l.startswith('//')) + '\n'
-ASSETS = ("style.css", "hub.css", "path.css", "disc.css", "map.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "map.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
+ASSETS = ("style.css", "archive.css", "hub.css", "path.css", "disc.css", "map.css", "forms.css", "app.js", "motion.js", "start.js", "list.js", "map.js", "register.js", "reflect.js", "feedback.js", "form.js", "live.js")
 ASSET_V = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ASSETS if (ROOT / "assets" / f).exists())).hexdigest()[:8]
 
 NAV = (("start", "start.html", "Маршрут"), ("map", "academic-map.html", "Атлас"), ("disc", "disciplines.html", "Архив"), ("about", "about.html", "Данные"))
@@ -225,26 +225,47 @@ def disciplines_page():
     types = sorted({i["type"] for i in ITEMS}, key=lambda t: [i["type"] for i in ORDER].index(t))
     topt = '<option value="">Все типы</option>' + "".join(f'<option value="{E(t)}">{E(t)}</option>' for t in types)
     groups = ""
+    records = {}
     for n in sorted({start_sem(i["sem"]) for i in ITEMS}):
         rows = ""
         for it in (i for i in ORDER if start_sem(i["sem"]) == n):
-            c = CARDS[it["slug"]]
-            rows += (f'<li class="drow" data-sems=" {" ".join(map(str, sem_list(it["sem"])))} " data-kr="{1 if has_course(it) else 0}" data-type="{E(it["type"])}" '
-                     f'data-q="{E((title_of(it) + " " + it["idx"] + " " + c["brief"] + " " + c["what"]).lower().replace("ё", "е"))}">'
-                     f'<a href="d/{it["slug"]}.html"><b>{E(title_of(it))}</b><span>{sem_words(it["sem"])} · {hours_words(it)} · {E(it["type"])}'
-                     f'{(" · " + E(controls_words(it["controls"]))) if it["controls"] else ""}</span><small class="chip">{E(STATUS[c["status"]].split(":")[0])}</small></a></li>')
-        groups += f'<li class="sem" data-start="{n}"><div class="semh"><b>{n:02d}</b><span>семестр</span></div><ul class="drows">{rows}</ul></li>'
-    body = f'''<div class="wrap"><p class="kicker" style="margin-top:28px">Учебный план · {E(INST)} {E(UNI)}</p>
-<h1 class="scene-h" style="margin-top:0">Дисциплины <em>{E(DIR["code"])}</em></h1>
-<p class="lead">{E(DIR["name"])}: {len(ITEMS)} дисциплин простым языком, по семестрам. Источник: {E(META["plan"])}.</p>
-<p class="map-entry"><a class="btn-o" href="academic-map.html">Открыть карту связей дисциплин <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 17L17 3M4 3H17V16"/></svg></a></p>
-<div class="filters dark"><label class="vh" for="q">Поиск по дисциплинам</label><input id="q" type="search" placeholder="Найти дисциплину или код" autocomplete="off">
+            slug = it["slug"]
+            c = CARDS[slug]
+            title = title_of(it)
+            status = STATUS[c["status"]]
+            up, down = links_of(slug)
+            records[slug] = {"what": c["what"] or c["brief"], "status": status, "up": up, "down": down}
+            search = " ".join((title, it["idx"], c["brief"], c["what"])).lower().replace("ё", "е")
+            meta = " · ".join(filter(None, (sem_words(it["sem"]), hours_words(it), controls_words(it["controls"]) if it["controls"] else "")))
+            rows += f'''<li class="drow" id="file-{slug}" data-sems=" {" ".join(map(str, sem_list(it["sem"])))} " data-kr="{int(has_course(it))}" data-type="{E(it["type"])}" data-q="{E(search)}">
+<div class="folder"><span class="file-code">{E(it["idx"])}</span>
+<div class="cover"><span class="file-type">{E(it["type"])}</span>
+<a class="file-link" href="d/{slug}.html">{E(title)}</a>
+<span class="file-meta">{E(meta)}</span></div>
+<div class="file-foot"><span>{E(status.split(":")[0])}</span>
+<button type="button" class="peek" aria-label="Досье — {E(title)}" aria-haspopup="dialog" hidden>Досье <span aria-hidden="true">＋</span></button></div>
+</div></li>'''
+        groups += f'<li class="sem" data-start="{n}"><h2 class="semh"><b>{n:02d}</b> семестр</h2><ul class="drows">{rows}</ul></li>'
+    data = json.dumps(records, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    body = f'''<div class="wrap archive">
+<header class="archive-head"><div><p class="kicker">Сектор 03 / {E(DIR["code"])} · {E(DIR["name"])}</p>
+<h1 class="scene-h">Архив <em>дисциплин.</em></h1></div>
+<a class="atlas-shortcut" href="academic-map.html">Атлас знаний <span aria-hidden="true">→</span></a></header>
+<div class="filters" hidden>
+<label class="vh" for="q">Поиск по дисциплинам</label><input id="q" type="search" placeholder="Найти дисциплину или код" autocomplete="off">
+<button type="button" id="toggle-extra" aria-expanded="false" aria-controls="ty coursework">Фильтры</button>
 <label class="vh" for="ty">Тип дисциплины</label><select id="ty">{topt}</select>
+<label class="check" id="coursework"><input type="checkbox" id="kr"><span>Есть курсовая работа или проект</span></label>
 <div class="tabs" role="group" aria-label="Семестр"><span class="tabl" aria-hidden="true">Семестр</span>{tabs}</div>
-<label class="check inline"><input type="checkbox" id="kr"><span>Есть курсовая работа или проект</span></label></div>
+<button id="clear-files" type="button">Сбросить фильтры</button></div>
 <p class="cnt" id="cnt" aria-live="polite">Показано: {len(ITEMS)} из {len(ITEMS)}</p>
-<ol class="route" id="dl">{groups}</ol><p id="none" class="note" hidden>Ничего не нашлось. Попробуй другое слово или выбери «Все».</p></div>'''
-    return page(f"Дисциплины {DIR_LABEL} · TeachMap", f"Все дисциплины направления {DIR_LABEL} {UNI} простым языком: что изучают и какая нагрузка", body, active="disc", scripts=("list.js",), css=("disc.css",))
+<ol class="route" id="dl">{groups}</ol><p id="none" class="note" hidden>Ничего не нашлось. Измени запрос или сбрось фильтры.</p>
+<p class="source">{E(INST)} {E(UNI)} · {E(META["plan"])}</p>
+<dialog id="file-view" aria-labelledby="file-title">
+<div class="file-bar"><button type="button" id="file-back" hidden>← Назад</button><span>Досье дисциплины</span><button type="button" id="file-close" aria-label="Закрыть досье" autofocus>×</button></div>
+<div id="file-body"></div></dialog>
+<script type="application/json" id="file-data">{data}</script></div>'''
+    return page(f"Дисциплины {DIR_LABEL} · TeachMap", f"Все дисциплины направления {DIR_LABEL} {UNI} простым языком: что изучают и какая нагрузка", body, active="disc", scripts=("list.js",), css=("archive.css",))
 
 
 # ---- интерактивная карта академических связей ----
