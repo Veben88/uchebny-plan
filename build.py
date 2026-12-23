@@ -143,28 +143,30 @@ def page(title, desc, body, depth=0, active="", scripts=(), extra_head="", noind
 
 # ---- главная: постер «Куда поступить?», 4 этапа ----
 def home_page():
-    """Игровой навигационный хаб TeachMap."""
+    """Academic Universe: direct navigation, no JavaScript required."""
+    sectors = [
+        ("01", "start.html", "Начать путь", "Выбери ЕГЭ и исследуй доступные направления."),
+        ("02", "academic-map.html", "Атлас знаний", "Проследи связи между дисциплинами."),
+        ("03", "disciplines.html", "Архив", "Изучи темы, нагрузку и примеры заданий."),
+        ("04", "about.html", "О проекте", "Источники, методика и статус данных."),
+    ]
+    links = "".join(f'<a class="universe-link{" is-preview" if n == "01" else ""}" href="{url}" data-sector="{n}" data-caption="{E(desc)}"><span>{n}</span><b>{E(label)}</b><i aria-hidden="true">↗</i><small>{E(desc)}</small></a>' for n,url,label,desc in sectors)
     body = (
-        '<div class="wrap hub-wrap"><section class="hub-hero anim">'
-        '<div class="hub-copy"><p class="hub-overline">FEFU / STUDY INTEL <i>СИСТЕМА НАВИГАЦИИ · 2026</i></p>'
-        '<p class="hub-stamp">ТВОЁ БУДУЩЕЕ — НЕ СЛУЧАЙНЫЙ ВЫБОР</p>'
-        '<h1 class="hub-title"><span>ВЫБЕРИ</span><span>СВОЙ</span><em>МАРШРУТ.</em></h1>'
-        '<p class="hub-lead">Сначала предметы ЕГЭ. Затем направления. Потом — карта того, чему учат в университете.</p>'
-        '<div class="hub-signal"><i></i>СИСТЕМА ГОТОВА К ИССЛЕДОВАНИЮ <b>TM—01</b></div></div>'
-        '<div class="hub-visual" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>'
-        '<div class="hub-core"><span>TM</span><b>MAP</b><i>YOUR NEXT MOVE</i></div><span class="orbit-label label-a">01 / CHOOSE</span><span class="orbit-label label-b">02 / EXPLORE</span></div>'
-        '<div class="hub-index">SCROLL TO SELECT <b>↓</b> 01—03</div></section>'
-        '<section class="hub-doors"><div class="hub-section-head"><p>SELECT YOUR DESTINATION / 01</p><h2>КУДА <em>ОТПРАВИМСЯ?</em></h2></div>'
-        '<div class="hub-door-grid">'
-        '<a class="hub-door door-red" href="start.html"><span class="door-no">01 / ACCESS</span><b>НАЧАТЬ ПУТЬ</b><span class="door-desc">Выбери ЕГЭ и посмотри, какие направления тебе доступны.</span><span class="door-go">ОТКРЫТЬ МАРШРУТ ↗</span></a>'
-        '<a class="hub-door door-light" href="academic-map.html"><span class="door-no">02 / ACCESS</span><b>ЗАГЛЯНУТЬ ВНУТРЬ</b><span class="door-desc">Исследуй связи между дисциплинами на интерактивной карте.</span><span class="door-go">ВОЙТИ В КАРТУ ↗</span></a>'
-        '<a class="hub-door door-dark" href="disciplines.html"><span class="door-no">03 / ACCESS</span><b>ИЗУЧИТЬ АРХИВ</b><span class="door-desc">Найди предмет, его темы, нагрузку и примеры заданий.</span><span class="door-go">ОТКРЫТЬ КАТАЛОГ ↗</span></a>'
-        '</div></section><section class="hub-console"><div class="console-label">PROJECT DATA</div>'
-        f'<div><b>{len(ITEMS)}</b><span>ДИСЦИПЛИН В КАТАЛОГЕ</span></div>'
-        f'<div><b>{len(SUBJECTS["subjects"])}</b><span>ПРЕДМЕТОВ ЕГЭ ДЛЯ ПОДБОРА</span></div>'
-        '<p>Исследовательский проект. Сведения о поступлении и статусах данных — в описании источников.</p><a href="about.html">КАК РАБОТАЕТ TEACHMAP ↗</a></section></div>'
+        '<section class="universe" data-scene="01"><div class="universe-back" aria-hidden="true"></div>'
+        '<div class="universe-layout wrap"><div class="universe-menu">'
+        '<p class="universe-kicker">TEACHMAP / ACADEMIC UNIVERSE</p>'
+        '<h1>ТВОЁ<br><em>БУДУЩЕЕ.</em></h1>'
+        '<p class="universe-intro">Выбери свой маршрут в Политехническом институте ДВФУ.</p>'
+        f'<nav class="universe-links" aria-label="Разделы TeachMap">{links}</nav></div>'
+        '<div class="universe-stage"><div class="universe-camera" aria-hidden="true">'
+        '<div class="universe-ring ring-one"></div><div class="universe-ring ring-two"></div>'
+        '<div class="universe-object"><span class="universe-number">01</span><b>TM</b><i>ACADEMIC UNIVERSE</i></div>'
+        '<div class="universe-satellite"></div></div>'
+        '<p class="universe-caption">Выбери ЕГЭ и исследуй доступные направления.</p></div>'
+        f'<div class="universe-status"><span>{len(ITEMS)} дисциплин</span><span>{len(SUBJECTS["subjects"])} предметов ЕГЭ</span><span>Исследовательский проект</span></div>'
+        '</div></section>'
     )
-    return page(f"TeachMap — интерактивная навигация · {INST}", "Исследуй направления поступления, карту дисциплин и учебную программу", body, css=("path.css",))
+    return page(f"TeachMap — интерактивная навигация · {INST}", "Исследуй направления поступления, карту дисциплин и учебную программу", body)
 
 # ---- путь из четырёх шагов ----
 def path_data():
