@@ -8,7 +8,6 @@
   var NAME = {}; D.subjects.forEach(function (s) { NAME[s.id] = s.name; });
   var DIRS = {}; D.directions.forEach(function (d) { DIRS[d.code] = d; });
   var STEPS = ['Предметы ЕГЭ', 'Направления', 'Баллы', 'Дисциплины'];
-  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var KEY = 'tm-path-v1', st = { s: 1, ege: [], d: '', sc: {} }, first = true, shown = 0;
   var ev = function (n, x) { if (window.TM) TM.ev(n, x); };
 
@@ -40,11 +39,12 @@
   function checked() { return [].filter.call(document.querySelectorAll('input[name="ege"]'), function (c) { return c.checked; }).map(function (c) { return c.value; }); }
 
   // совпадение набора ЕГЭ с требованиями направления: лучший из наборов
-  function match(d) {
+  function match(d, selection) {
+    selection = selection || st.ege;
     var best = null;
     (d.ege_required || []).forEach(function (set) {
-      var miss = (set.required || []).filter(function (x) { return st.ege.indexOf(x) < 0; });
-      var have = (set.choice || []).filter(function (x) { return st.ege.indexOf(x) >= 0; });
+      var miss = (set.required || []).filter(function (x) { return selection.indexOf(x) < 0; });
+      var have = (set.choice || []).filter(function (x) { return selection.indexOf(x) >= 0; });
       var short = set.choice && set.choice.length ? Math.max(0, (set.choose || 1) - have.length) : 0;
       var r = { set: set, miss: miss, have: have, short: short, ok: !miss.length && !short };
       if (!best || (r.ok && !best.ok) || (r.miss.length + r.short < best.miss.length + best.short)) best = r;
@@ -60,7 +60,14 @@
   }
 
   // ---- этап 1: плитки предметов, счётчик выбранных ----
-  function count() { var n = checked().length; $('cnt').lastChild.textContent = n; return n; }
+  function count() {
+    var selected = checked();
+    $('cnt').lastChild.textContent = selected.length;
+    var results = D.directions.filter(function (d) { return match(d, selected).ok; });
+    var demo = D.directions.some(function (d) { return d.status === 'demo'; });
+    $('matches').hidden = !selected.length;
+    $('matches').textContent = (demo ? 'ДЕМО · ' : '') + 'Совпадений — ' + results.length + ' из ' + D.directions.length;
+  }
   function step1() { [].forEach.call(document.querySelectorAll('input[name="ege"]'), function (c) { c.checked = st.ege.indexOf(c.value) >= 0; }); count(); }
   document.addEventListener('change', function (e) { if (e.target.name === 'ege') { count(); $('e1').hidden = true; } });
 
@@ -93,7 +100,7 @@
         p.appendChild(dl);
       }
       var dm = demo(d) || demo(t); if (dm) { var pp = el('p'); pp.appendChild(dm); p.appendChild(pp); }
-      var a = el('p', 'actions'), b = btnLabel(el('button', 'btn sm'), 'Баллы и дисциплины ▶'); b.type = 'button';
+      var a = el('p', 'actions'), b = btnLabel(el('button', 'btn sm'), 'Баллы и дисциплины →'); b.type = 'button';
       b.setAttribute('aria-label', 'Баллы и дисциплины: ' + d.name);
       b.addEventListener('click', function () { st.d = d.code; ev('step2', { d: d.code }); go(3); });
       a.appendChild(b); p.appendChild(a); ol.appendChild(li);
@@ -102,7 +109,7 @@
     var ld = $('load'); ld.textContent = '';
     ld.appendChild(el('h3', '', 'Твой набор'));
     var ul = el('ul'); st.ege.forEach(function (x) { ul.appendChild(el('li', '', NAME[x])); }); ld.appendChild(ul);
-    var ch = el('button', 'back', '◀ Изменить предметы'); ch.type = 'button'; ch.addEventListener('click', function () { go(1); }); ld.appendChild(ch);
+    var ch = el('button', 'back', '← Изменить предметы'); ch.type = 'button'; ch.addEventListener('click', function () { go(1); }); ld.appendChild(ch);
   }
 
   // ---- этап 3: три крупных числа порогов ----
@@ -184,7 +191,7 @@
     box.appendChild(el('p', 'dir-name', d.code + ' «' + d.name + '»'));
     if (d.has_cards) {
       box.appendChild(el('p', 'lead', 'Все дисциплины направления простым языком: что изучают, какая нагрузка и что говорят студенты.'));
-      var p = el('p', 'actions'); p.appendChild(btnLabel(link('disciplines.html', '', 'btn'), 'Открыть дисциплины ▶')); box.appendChild(p);
+      var p = el('p', 'actions'); p.appendChild(btnLabel(link('disciplines.html', '', 'btn'), 'Открыть дисциплины →')); box.appendChild(p);
       if (D.samples.length) {
         var ul = el('ul', 'samples anim');
         D.samples.forEach(function (s) { var li = el('li'), x = link('d/' + s.s + '.html', ''); x.appendChild(el('b', '', s.t)); if (s.b) x.appendChild(el('span', '', s.b)); li.appendChild(x); ul.appendChild(li); });
@@ -200,9 +207,10 @@
   // ---- нижняя панель: «Назад», счётчик, продолжение ----
   var next = $('next');
   function bar() {
+    if (st.s !== 1) $('matches').hidden = true;
     $('cnt').hidden = st.s !== 1;
     next.hidden = !(st.s === 1 || st.s === 3);
-    btnLabel(next, st.s === 1 ? 'Направления ▶' : 'Чему там учат ▶');
+    btnLabel(next, st.s === 1 ? 'Направления →' : 'Чему там учат →');
   }
   next.addEventListener('click', function () {
     if (st.s === 1) {
@@ -217,12 +225,10 @@
     go(st.s - 1);                                   // «Назад» — всегда на предыдущий этап; браузерная «Назад» ходит по истории
   });
 
-  // ---- смена этапа: красная диагональная маска и поэтапное появление ----
-  function wipe() {
-    if (RM) return;
-    var w = el('div', 'wipe'); w.setAttribute('aria-hidden', 'true'); document.body.appendChild(w);
-    setTimeout(function () { w.remove(); }, 560);
-  }
+  $('steps').addEventListener('click', function (event) {
+    var button = event.target.closest('button');
+    if (button && !button.disabled) go(Number(button.dataset.step));
+  });
   function render() {
     var o = parse(location.hash);
     if (!location.hash && first) { try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) o = parse(hash({ s: 1, ege: sv.ege || [], d: sv.d || '', sc: sv.sc || {} })); } catch (e) {} }
@@ -231,11 +237,17 @@
     if (st.s >= 3 && !st.d) st.s = 2;
     var changed = shown !== st.s;
     [1, 2, 3, 4].forEach(function (k) { var sc = $('s' + k); sc.hidden = k !== st.s; sc.classList.toggle('enter', k === st.s && changed && !first); });
-    [].forEach.call($('steps').children, function (li, i) { li.className = i + 1 < st.s ? 'done' : i + 1 === st.s ? 'now' : ''; });
+    [].forEach.call($('steps').children, function (li, i) {
+      var button = li.querySelector('button');
+      button.disabled = i + 1 >= st.s;
+      li.className = i + 1 < st.s ? 'done' : i + 1 === st.s ? 'now' : '';
+      if (i + 1 === st.s) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
     $('prog').textContent = 'Этап 0' + st.s + ' / 04 · ' + STEPS[st.s - 1];
     [null, step1, step2, step3, step4][st.s]();
     bar(); save();
-    if (!first && changed) { wipe(); var h = $('h' + st.s); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    if (!first && changed) { var h = $('h' + st.s); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     shown = st.s; first = false;
   }
   window.addEventListener('hashchange', render);

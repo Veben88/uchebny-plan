@@ -1,34 +1,6 @@
-/* TeachMap × P5 — главная (постер) и путь из 4 этапов (миссия): плитки ЕГЭ, цели-направления, числа порогов, «План Б». */
-/* ---- главная ---- */
-.poster{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;min-height:calc(100vh - 67px);padding:28px 0 40px}
-.title{display:grid;gap:10px;margin:0 0 26px;font-size:clamp(3.2rem,8vw,7.2rem)}
-.title span{justify-self:start;display:inline-block;padding:4px 18px 2px;transform:skew(var(--skew)) rotate(-3deg)}
-.title span:nth-child(1){background:var(--paper);color:var(--ink);box-shadow:8px 8px 0 var(--red)}
-.title span:nth-child(2){background:var(--red);margin-left:8%;transform:skew(var(--skew)) rotate(2deg);box-shadow:-8px 8px 0 var(--paper)}
-.sub{display:inline-block;max-width:30em;margin:0 0 34px;padding:10px 18px;border-left:6px solid var(--red);font-size:1.15rem}
-.side{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:6px;max-width:440px;transform:rotate(-4deg)}
-.side a{display:flex;align-items:baseline;gap:14px;min-height:48px;padding:8px 16px;text-decoration:none;font:600 1.5rem/1 var(--hd);text-transform:uppercase;letter-spacing:.04em;color:var(--steel);
- transition:transform var(--t-fast) var(--ease),color var(--t-fast)}
-.side a i{font:700 .9rem/1 var(--hd);font-style:normal;color:var(--red-tx)}
-.side a:hover,.side a:focus-visible{color:var(--ink);background:var(--paper);transform:translateX(12px) skew(var(--skew));box-shadow:5px 5px 0 var(--red)}
-.art{width:100%;max-width:560px;justify-self:center}
-.art img{display:block;width:100%;height:auto}
-.how{padding:40px 0 70px}
-.how h2{font-size:2.6rem;margin:0 0 24px}
-.how h2 em{font-style:normal;color:var(--red)}
-.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.stages li{padding:20px 20px 22px;background:var(--panel);clip-path:polygon(0 0,100% 0,100% 82%,88% 100%,0 100%);min-height:170px}
-.stages li:nth-child(even){transform:translateY(22px)}
-.stages b{display:block;font:700 3rem/1 var(--hd);color:var(--red-tx)}
-.stages strong{display:block;font:700 1.35rem/1.1 var(--hd);text-transform:uppercase;margin:6px 0 8px}
-.stages span{color:var(--steel);font-size:.92rem}
-.how .actions{margin-top:44px}
-
 /* ---- миссия: шапка этапа ---- */
 .mission{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;padding-top:24px}
 .steps{display:flex;gap:12px;list-style:none;margin:0;padding:0 4px}
-.steps li{display:grid;place-items:center;width:36px;height:36px;transform:rotate(45deg);border:2px solid var(--steel);font:700 1rem/1 var(--hd)}
-.steps li span{transform:rotate(-45deg)}
 .steps li.done{background:var(--steel);color:var(--ink)}
 .steps li.now{background:var(--red);border-color:var(--red);box-shadow:3px 3px 0 var(--paper)}
 .stage-name{font:700 1.1rem/1.2 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:0}
@@ -123,12 +95,6 @@ details[open]{padding-bottom:14px}
 /* ---- телефон и планшет ---- */
 @media(max-width:980px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.samples{grid-template-columns:1fr 1fr}.dirs-grid{grid-template-columns:1fr}.loadout{order:-1}}
 @media(max-width:760px){
- .poster{grid-template-columns:1fr;min-height:0;padding:16px 0 30px}
- .art{order:-1;max-width:290px;margin:-4px auto -24px}
- .title{font-size:clamp(2.7rem,14vw,4rem)}
- .poster .btn{width:100%}
- .side{transform:none;max-width:none;margin-top:28px}
- .stages{grid-template-columns:1fr}.stages li:nth-child(even){transform:none}.stages li{min-height:0}
  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .tile{min-height:112px;padding:12px}
  .tile .nm{font-size:1.05rem}
@@ -149,3 +115,154 @@ details[open]{padding-bottom:14px}
  .planb{grid-template-columns:1fr;transform:none}.planb>.hd{grid-row:auto}
  .samples{grid-template-columns:1fr}
 }
+
+
+/* ---- mission screen: dimensional tiles and layered dossier panels ---- */
+.mission{position:relative;margin:20px 0 28px;padding:18px 22px;background:linear-gradient(110deg,var(--panel),rgba(36,36,43,.72));border-left:5px solid var(--red);box-shadow:7px 7px 0 rgba(215,25,32,.28),14px 14px 0 rgba(245,243,240,.045)}
+.mission::before{content:"MISSION / 04";position:absolute;right:18px;top:-11px;padding:2px 9px;background:var(--red);font:700 .68rem var(--hd);letter-spacing:.14em;color:white;transform:skew(-12deg)}
+.step{position:relative;padding:22px 0 42px}
+.step::before{content:"";position:absolute;z-index:-1;top:28px;right:-5vw;width:32%;height:72%;border-top:1px solid rgba(245,243,240,.1);border-right:1px solid rgba(245,243,240,.1);transform:skewY(-12deg);pointer-events:none}
+.scene-h{position:relative;display:inline-block;padding:10px 18px 12px 0;font-size:clamp(2rem,5vw,3.8rem);text-shadow:4px 4px 0 rgba(215,25,32,.38)}
+.scene-h::after{content:"";position:absolute;left:0;bottom:0;width:58%;height:5px;background:var(--red);transform:skew(-25deg)}
+.tile{border:1px solid rgba(245,243,240,.08);background:linear-gradient(145deg,#104199 0%,#04154a 72%);box-shadow:6px 7px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)}
+.tile::after{content:"";position:absolute;right:-25px;bottom:-38px;width:90px;height:90px;border:1px solid rgba(245,243,240,.13);transform:rotate(45deg);transition:transform 260ms var(--ease)}
+.tile:hover::after{transform:translate(-9px,-8px) rotate(60deg)}
+.tile:has(input:checked){background:linear-gradient(135deg,#ed252b,var(--red-dk));box-shadow:0 0 0 2px var(--paper),8px 10px 0 rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2)}
+.target{position:relative;isolation:isolate;box-shadow:8px 9px 0 rgba(215,25,32,.24),0 18px 36px rgba(0,0,0,.2)}
+.target::before{content:"";position:absolute;z-index:-1;inset:8px -8px -8px 8px;border:1px solid rgba(245,243,240,.22);transform:skewY(-2deg)}
+.big{box-shadow:7px 8px 0 rgba(215,25,32,.25),0 16px 30px rgba(0,0,0,.22)}
+.bar-bottom{box-shadow:0 -10px 30px rgba(0,0,0,.26);backdrop-filter:blur(12px)}
+@media(max-width:760px){.mission{margin:12px 0 20px;padding:15px}.mission::before{right:10px}.step{padding-top:12px}.step::before{display:none}.scene-h{font-size:clamp(1.9rem,9vw,2.7rem)}.target{box-shadow:4px 5px 0 rgba(215,25,32,.22)}}
+
+
+/* ---- admission journey: layered dossier cards and kinetic score reveal ---- */
+.step{perspective:1400px}
+.step>.hint{max-width:62ch}
+.tiles{perspective:1100px}
+.tile{transform-style:preserve-3d;transition:transform 240ms var(--ease),box-shadow 240ms var(--ease),background 180ms}
+.tile:hover{transform:perspective(720px) rotateX(3deg) rotateY(-2deg) translateY(-5px) translateZ(8px);box-shadow:8px 12px 0 rgba(0,0,0,.32),0 20px 34px rgba(0,0,0,.22)}
+.tile svg{transform:translateZ(14px);filter:drop-shadow(2px 3px 0 rgba(215,25,32,.24))}
+.tile .nm{transform:translateZ(10px)}
+.target .paper{transform-style:preserve-3d;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.target .code{box-shadow:4px 4px 0 rgba(16,16,20,.42)}
+.target h3{transform:translateZ(14px);text-shadow:2px 3px 0 rgba(215,25,32,.12)}
+.loadout{position:relative;box-shadow:8px 10px 0 rgba(215,25,32,.3),0 22px 40px rgba(0,0,0,.24)}
+.loadout::before{content:"";position:absolute;inset:8px -8px -8px 8px;z-index:-1;border:1px solid rgba(245,243,240,.2);transform:skewY(-2deg)}
+.big3{perspective:1200px;gap:18px}
+.big{position:relative;overflow:hidden;transform-style:preserve-3d}
+.big::before{content:"";position:absolute;right:-28px;top:-35px;width:110px;height:110px;border:1px solid rgba(245,243,240,.2);transform:rotate(45deg) translateZ(12px)}
+.big .lbl{transform:translateZ(12px)}
+.big .what,.big .you{position:relative;z-index:1}
+.gauge{box-shadow:inset 0 2px 4px rgba(0,0,0,.42),0 2px 0 rgba(245,243,240,.1)}
+.samples a{position:relative;transform-style:preserve-3d;box-shadow:6px 7px 0 rgba(215,25,32,.22),0 18px 30px rgba(0,0,0,.18)}
+.samples a b{display:block;transform:translateZ(12px)}
+.samples a span{display:block;transform:translateZ(7px)}
+@media(max-width:760px){
+ .tile:hover{transform:none;box-shadow:5px 6px 0 rgba(0,0,0,.22)}
+ .target .paper{clip-path:none}
+ .loadout::before{inset:4px -4px -4px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .tile,.target .paper,.samples a{transition:none!important;transform:none!important}
+}
+
+
+/* ---- route sequence: mission control / Persona-inspired screen composition ---- */
+.mission{display:grid;grid-template-columns:auto 1fr;gap:14px 28px;background:var(--panel);padding:16px 22px}
+.mission::before{display:none}
+.mission .tag{justify-self:start}
+.mission .stage-name{margin:0;grid-column:1/-1;font-size:.8rem}
+.mission .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mission .steps li{width:auto;height:auto;display:block;transform:none;border:0}
+.steps button{display:block;width:100%;min-height:46px;color:inherit;background:transparent;border:0;font:600 1rem var(--hd);padding:6px;cursor:pointer}
+.steps button:disabled{cursor:default;opacity:1}
+.steps button span{margin-right:5px}
+.steps .done button:hover{text-decoration:underline}
+.mission .steps .now{box-shadow:3px 3px var(--paper)}
+.matches{font:600 1rem var(--hd);border-left:4px solid var(--red);padding-left:12px}
+@media(max-width:980px){
+ .mission{grid-template-columns:1fr}
+ .steps button{font-size:.9rem}
+}
+.step{min-height:390px;padding:30px clamp(0px,2vw,24px) 54px}
+.step[hidden]{display:none}
+.step>.hint{margin-top:4px;color:var(--steel);font-size:1.04rem}
+.step>.scene-h{max-width:14ch;margin:0 0 8px;font-size:clamp(2.4rem,6vw,5.2rem);line-height:.98;letter-spacing:-.035em}
+.step>.scene-h em{display:block;color:var(--red-tx);font-style:normal}
+.step .subjects{position:relative;margin:32px 0 0;padding:0;border:0}
+.step .subjects::before{content:"SELECT YOUR SUBJECTS";display:block;margin:0 0 12px;color:var(--steel);
+  font:700 .72rem var(--hd);letter-spacing:.2em}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.tile{min-height:142px;padding:17px 18px;overflow:hidden}
+.tile .nm{max-width:12ch;font-size:clamp(1.05rem,1.7vw,1.4rem);line-height:1.05}
+.tile svg{width:38px;height:38px}
+.step .err{margin-top:20px;padding:12px 16px;border-left:4px solid var(--red);background:rgba(215,25,32,.12)}
+#s2 .dirs-grid{grid-template-columns:minmax(0,1fr) minmax(230px,290px);gap:clamp(22px,4vw,54px)}
+#s2 .targets{gap:34px}
+#s2 .target .paper{padding:32px clamp(20px,3vw,38px) 26px}
+#s2 .loadout{position:sticky;top:24px;min-height:180px;padding:22px}
+#s3 #thr{position:relative;padding-top:12px}
+#s3 .scores-in{margin:28px 0 36px;padding:20px 22px;background:linear-gradient(100deg,rgba(255,255,255,.07),transparent);border-left:4px solid var(--red)}
+#s3 .sum{margin-left:auto}
+#s3 .big3{align-items:stretch}
+#s3 .big:nth-child(1){transform:translateY(0)}
+#s3 .big:nth-child(2){transform:translateY(22px)}
+#s3 .big:nth-child(3){transform:translateY(44px)}
+#s3 .src{margin-top:76px}
+#s4 #cards{position:relative;margin-top:24px;padding:24px 0 0;border-top:1px solid rgba(245,243,240,.18)}
+#s4 .samples{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#s4 .samples li:nth-child(2){transform:translateY(18px)}
+#s4 .samples li:nth-child(3){transform:translateY(36px)}
+#s4 .aside{margin-top:64px;padding:16px 0;border-top:1px solid rgba(245,243,240,.15)}
+.bar-bottom{background:rgba(0,10,50,.96);border-top:1px solid rgba(245,243,240,.16)}
+.bar-bottom .wrap{position:relative}
+.bar-bottom .btn{min-width:210px;box-shadow:5px 5px 0 rgba(245,243,240,.16)}
+.bar-bottom .back{border-color:rgba(245,243,240,.3)}
+@media(max-width:980px){
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #s2 .dirs-grid{grid-template-columns:1fr}
+  #s2 .loadout{position:relative;top:auto;order:-1}
+}
+@media(max-width:760px){
+  .mission{margin:14px 0;padding:12px;gap:10px}
+  .mission .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0}
+  .mission .steps button{text-align:left;font-size:.85rem}
+  .mission .stage-name{letter-spacing:.04em}
+  .step{min-height:0;padding:18px 0 34px}
+  .step>.scene-h{max-width:none;font-size:clamp(2.5rem,12vw,4rem)}
+  .step>.hint{max-width:34ch;font-size:.96rem}
+  .step .subjects{margin-top:24px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{min-height:116px;padding:13px}
+  .tile svg{width:31px;height:31px}
+  #s2 .target .paper{padding:25px 18px 20px}
+  #s3 .scores-in{padding:15px;margin:22px 0}
+  #s3 .sum{margin:8px 0 0}
+  #s3 .big:nth-child(n){transform:none}
+  #s3 .src{margin-top:24px}
+  #s4 .samples{grid-template-columns:1fr;gap:12px}
+  #s4 .samples li:nth-child(n){transform:none}
+  #s4 .aside{margin-top:26px}
+  .bar-bottom .wrap{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
+  .bar-bottom .count{grid-column:2;grid-row:1;justify-self:end}
+  .bar-bottom .back{grid-column:1;grid-row:1}
+  .bar-bottom .btn{grid-column:1/-1;min-width:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .mission .steps li,.tile,.target,.big,.samples li{transition:none!important;transform:none!important}
+}
+@media(max-width:980px){
+ .matches{font-size:.84rem;margin:0}
+ .bar-bottom .count{font-size:.9rem;gap:6px;letter-spacing:.04em}
+}
+@media(max-width:760px){
+ .bar-bottom .matches{grid-row:2;grid-column:1/-1}
+ .tile .nm,.steps button{overflow-wrap:anywhere}
+ .bar-bottom .wrap{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-height:520px){.bar-bottom{position:relative}}
+@media(max-width:360px){
+ .tile{padding-inline:8px}
+ .tile .nm{font-size:.92rem;max-width:none;letter-spacing:0}
+}
+.tile{scroll-margin-block:90px 170px}

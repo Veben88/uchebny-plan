@@ -1,11 +1,11 @@
 /* TeachMap × P5 — ядро стилей: токены, шрифты, сцена, шапка и меню, кнопки, панели, формы, подвал, анимации.
-   Сцена — чёрная с полутоном; информация — на светлых «бумажных» панелях; красный — только акцент и навигация.
-   Описание системы — docs/DESIGN.md. Экраны пути и главной — path.css, дисциплины — disc.css. */
+   Сцена — синяя с полутоном; информация — на светлых «бумажных» панелях; красный — только акцент и навигация.
+   Описание системы — docs/DESIGN.md. Экраны пути и главной — path.css и hub.css, дисциплины — disc.css. */
 @font-face{font-family:"Oswald";src:url("fonts/oswald-cyrillic.woff2") format("woff2");font-weight:200 700;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Oswald";src:url("fonts/oswald-latin.woff2") format("woff2");font-weight:200 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2190-2193,U+2212,U+25B6,U+25C0}
 @font-face{font-family:"Montserrat";src:url("fonts/montserrat-core.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0020-007E,U+00A0,U+00AB,U+00B1,U+00B7,U+00BB,U+0401,U+0410-044F,U+0451,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2116,U+2190,U+2192}
 @font-face{font-family:"Montserrat";src:url("fonts/montserrat-ext.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+00A1-00AA,U+00AC,U+00AE-00B0,U+00B2-00B6,U+00B8-00BA,U+00BC-00BF,U+0400,U+0402-040F,U+0450,U+0452-045F,U+0462-0463,U+046A-046B,U+0472-0475,U+048A-04FF,U+2010,U+2012,U+2015,U+201A,U+201E,U+2020-2021,U+2030,U+20BD,U+2191,U+2193,U+2212}
-:root{--red:#D71920;--red-tx:#FF4D4F;--red-dk:#A70F15;--ink:#101014;--panel:#24242B;--panel-2:#2E2E37;--paper:#F5F3F0;--paper-2:#E4E1DC;--steel:#BFC0C5;--grey:#4B4C55;
+:root{--red:#dc0739;--red-tx:#52edff;--red-dk:#A70F15;--ink:#020b2d;--panel:#092263;--panel-2:#113586;--paper:#f5fbff;--paper-2:#dceafa;--steel:#b4dafd;--grey:#4B4C55;
  --ok:#2BAA6B;--focus:#FFE14D;--hd:"Oswald","Arial Narrow",sans-serif;--tx:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
  --skew:-10deg;--cut:18px;--t-fast:180ms;--ease:cubic-bezier(.2,.8,.2,1);font-size:17px;color-scheme:dark}
 html.big{font-size:20px}
@@ -72,7 +72,7 @@ main{display:block;overflow-x:clip;padding-bottom:56px}
 .on-paper .btn,.paper .btn{box-shadow:6px 6px 0 var(--ink)}
 .btn-o{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;background:transparent;color:inherit;border:2px solid currentColor;
  font:600 1.05rem/1 var(--hd);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;transform:skew(var(--skew));cursor:pointer}
-.btn-o:hover{background:rgba(215,25,32,.18);border-color:var(--red)}
+.btn-o:hover{background:rgba(0,125,255,.18);border-color:var(--red)}
 .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;background:none;border:0;color:var(--steel);cursor:pointer;
  font:600 1rem/1 var(--hd);letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
 .back:hover{color:var(--paper)}
@@ -134,9 +134,9 @@ footer p{max-width:60em}
 .anim>*:nth-child(2){animation-delay:60ms}.anim>*:nth-child(3){animation-delay:120ms}.anim>*:nth-child(4){animation-delay:180ms}.anim>*:nth-child(5){animation-delay:240ms}.anim>*:nth-child(n+6){animation-delay:300ms}
 .wipe{position:fixed;top:0;bottom:0;left:-10%;width:120%;z-index:60;pointer-events:none;background:var(--red);animation:wipe 520ms var(--ease) both}
 @view-transition{navigation:auto}
-::view-transition-group(root){background:var(--red)}
-::view-transition-old(root){animation:vt-out 300ms var(--ease) both}
-::view-transition-new(root){animation:vt-in 420ms var(--ease) both}
+::view-transition-group(root){background:#073fc6}
+::view-transition-old(root){animation:sink 490ms var(--ease) both}
+::view-transition-new(root){animation:surface-in 490ms var(--ease) both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.wipe{display:none}
  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
@@ -147,3 +147,137 @@ footer p{max-width:60em}
  .paper{padding:18px 18px}
 }
 @media print{.top,.nav,footer,.actions,.bar-bottom{display:none!important}body{background:#fff;color:#000}}
+
+
+/* ---- P5 dimensional scene system: layered planes, paper depth, controlled 3D ---- */
+:root{--depth-red:0 12px 0 rgba(0,125,255,.92),0 22px 34px rgba(0,0,0,.34);--depth-paper:8px 8px 0 rgba(0,125,255,.9),16px 16px 0 rgba(245,243,240,.12);--scene-angle:-8deg}
+main{position:relative;isolation:isolate}
+.paper{position:relative;isolation:isolate;box-shadow:8px 8px 0 rgba(0,125,255,.16),0 18px 36px rgba(0,0,0,.16)}
+.paper::before{content:"";position:absolute;z-index:-1;inset:7px -7px -7px 7px;border:1px solid rgba(245,243,240,.22);pointer-events:none;transform:skewY(-1deg)}
+.dark{position:relative;isolation:isolate}
+.dark::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.045),transparent 38%),linear-gradient(315deg,rgba(0,125,255,.07),transparent 45%)}
+.btn,.btn-o{position:relative;isolation:isolate;transition:transform 180ms var(--ease),box-shadow 180ms var(--ease),filter 180ms var(--ease)}
+.btn{box-shadow:5px 5px 0 var(--paper),10px 10px 0 rgba(0,125,255,.34)}
+.btn:hover,.btn:focus-visible{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--paper),14px 14px 0 rgba(0,125,255,.34)}
+.top{box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--red) 0 24%,var(--paper) 24% 24.5%,var(--red) 24.5% 100%)}
+.tile,.target,.big,.loadout,.filters,.network-mini{transform-style:preserve-3d;backface-visibility:hidden}
+.tile{box-shadow:5px 6px 0 rgba(0,0,0,.22)}
+.tile:has(input:checked){box-shadow:0 0 0 3px var(--paper),8px 10px 0 rgba(16,16,20,.48)}
+.motion-ready .tilt-card{transition:transform 180ms ease-out,box-shadow 180ms ease-out}
+.motion-ready .tilt-card.is-tilting{z-index:4;box-shadow:0 22px 42px rgba(0,0,0,.34)}
+@media(max-width:760px){main::before,main::after{opacity:.45}.paper::before{inset:4px -4px -4px 4px}.stages li{box-shadow:4px 5px 0 rgba(0,125,255,.3)}}
+@media(prefers-reduced-motion:reduce){.tilt-card,.motion-ready .tilt-card{transform:none!important;transition:none!important}}
+
+
+/* ---- layered 3D: parallax poster, cut-paper planes, interactive perspective ---- */
+.tilt-card{position:relative;transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(0);transform-style:preserve-3d}
+.tilt-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--shine-x,50%) var(--shine-y,50%),rgba(255,255,255,.14),transparent 44%);transition:opacity 180ms ease}
+.tilt-card.is-tilting{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateZ(10px)}
+.tilt-card.is-tilting::after{opacity:1}
+.target .paper{box-shadow:9px 10px 0 rgba(0,125,255,.16),0 22px 38px rgba(0,0,0,.25)}
+.big{transform-style:preserve-3d;box-shadow:8px 10px 0 rgba(0,125,255,.28),0 22px 40px rgba(0,0,0,.25)}
+.big .num{transform:translateZ(18px);text-shadow:3px 4px 0 rgba(0,125,255,.34)}
+.drow a{position:relative;transform-style:preserve-3d;box-shadow:5px 6px 0 rgba(0,125,255,.16)}
+.drow a::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--red);transform:translateZ(8px)}
+.network-mini{box-shadow:10px 12px 0 rgba(0,125,255,.14),0 24px 44px rgba(0,0,0,.22)}
+.net-current{box-shadow:7px 8px 0 rgba(16,16,20,.32),0 16px 26px rgba(0,0,0,.2);transform:translateZ(16px)}
+@media(max-width:760px){
+ .tilt-card,.tilt-card.is-tilting{transform:none}
+ .tilt-card::after{display:none}
+}
+
+
+/* Navigation becomes a compact game-sector selector */
+.top{background:linear-gradient(100deg,#020b2d 0 72%,#19191f 72%);box-shadow:0 8px 24px rgba(0,0,0,.24)}
+.menu{gap:3px}
+.menu a{gap:8px;padding:0 14px;font-size:.94rem;letter-spacing:.11em}
+.menu i{display:inline;font:700 .62rem var(--hd);font-style:normal;color:var(--red-tx);opacity:.9}
+.menu a[aria-current] i{color:var(--paper)}
+.menu a::before{inset:7px 0;transform:skew(var(--skew)) scaleX(0)}
+.menu a:hover::before{transform:skew(var(--skew)) scaleX(1)}
+@media(max-width:760px){.menu-open .menu a{font-size:clamp(2rem,8vw,2.6rem)}.menu-open .menu i{font-size:.85rem}}
+
+/* Motion 2.0. Only animate an entry after it intersects. */
+@media(prefers-reduced-motion:no-preference){
+ .motion-entry{animation:in-up 320ms var(--ease) backwards;animation-delay:var(--delay,0ms)}
+
+
+
+
+ ::view-transition-group(*){animation-duration:380ms;animation-timing-function:var(--ease)}
+ ::view-transition-old(*),::view-transition-new(*){object-fit:contain;object-position:left center}
+}
+
+/* Cross-document scenes. The browser handles navigation and scroll restoration. */
+@media(prefers-reduced-motion:no-preference){
+ html[data-cut] [data-shared]{view-transition-name:subject}
+ html[data-cut] :is(.page-disc h1.scene-h,.page-map h1){view-transition-name:none}
+ html[data-cut] .top{view-transition-name:mast}
+ html[data-cut]::view-transition-group(mast){z-index:3}
+ html[data-cut]::view-transition-group(subject){z-index:2;animation-duration:550ms;animation-timing-function:cubic-bezier(.27,.76,.17,1)}
+ html[data-cut]::view-transition-image-pair(subject){perspective:1000px;overflow:visible}
+ html[data-cut]::view-transition-old(subject),
+ html[data-cut]::view-transition-new(subject){width:100%;height:100%;object-position:center;mix-blend-mode:normal;backface-visibility:hidden}
+ html[data-cut]::view-transition-old(subject){animation:file-close 240ms ease-in both}
+ html[data-cut]::view-transition-new(subject){animation:file-open 330ms 220ms var(--ease) both}
+ html[data-cut]::view-transition-group(root){background:var(--ink)}
+ html[data-cut]::view-transition-old(root){animation:recede 360ms ease-in both;filter:grayscale(1) contrast(1.2)}
+ html[data-cut]::view-transition-new(root){animation:vt-in 445ms 145ms var(--ease) both}
+ html[data-cut=folder]::view-transition-new(root){animation-name:paper-cut}
+ html[data-cut=folder]::view-transition-group(root){background:#991222}
+ html[data-cut=course]::view-transition-old(root){animation-name:slide-away}
+ html[data-cut=course]::view-transition-new(root){animation-name:slide-in}
+ html[data-cut=orbit]::view-transition-new(root){animation-name:dive}
+ html[data-cut=orbit]::view-transition-new(subject){animation-name:orbit-in}
+ @keyframes file-close{to{opacity:0;transform:rotateX(-42deg) rotateZ(-5deg) scale(.93)}}
+ @keyframes file-open{from{opacity:0;transform:rotateX(35deg) rotateZ(4deg) scale(.91)}}
+ @keyframes recede{to{opacity:0;transform:scale(.92)}}
+
+ @keyframes paper-cut{from{clip-path:polygon(0 100%,0 100%,0 100%,0 100%)}to{clip-path:polygon(0 -35%,135% -35%,135% 100%,0 100%)}}
+ @keyframes slide-away{to{opacity:0;transform:perspective(1300px) translateX(-24%) rotateY(18deg) scale(.84)}}
+ @keyframes slide-in{from{opacity:0;transform:perspective(1300px) translateX(25%) rotateY(-16deg) scale(.9)}}
+ @keyframes dive{from{opacity:0;transform:scale(1.26) rotate(-4deg);clip-path:circle(18%)}to{clip-path:circle(80%)}}
+ @keyframes orbit-in{from{opacity:0;transform:rotateZ(24deg) scale(.4)}}
+}
+
+/* Waterline and backlit campus */
+@media screen{
+ body{background:linear-gradient(155deg,#074aaa 0,#042989 25%,#061851 55%,#010923 94%) fixed}
+ body::before{background:repeating-linear-gradient(114deg,transparent 0 9%,#3adaff0a 10% 12%,transparent 14% 21%),radial-gradient(#5adfff2e 1px,transparent 1.5px) 0 0/7px 7px}
+ .top{background:#010a2f;border:0;box-shadow:none}
+ .top::after{background:linear-gradient(90deg,#2ef 0 22%,#25cfff55 22%,transparent)}
+ .menu a[aria-current]::before,.menu a:hover::before{clip-path:polygon(0 11%,100% 0,95% 78%,99% 94%,2% 100%,6% 70%)}
+ .menu-open .nav{background:linear-gradient(115deg,#001759b0,#033abaeb),url(diver.webp) left top/auto 95% no-repeat,#011251}
+ .menu-open .menu{transform:rotate(-6deg)}
+ .menu-open .menu a{font-style:italic;animation:swim .45s var(--ease) both}
+ main .scene-h em{color:#55faff}
+ main .scene-h{letter-spacing:-.03em;text-shadow:4px 5px #020933}
+ :is(.page-map,.page-disc,.page-about,.page-start)::before{content:"";position:absolute;inset:0 0 auto;height:440px;z-index:-1;background:repeating-linear-gradient(110deg,#3df3 0 2%,transparent 2.4% 5%,#39fbff20 6% 12%,transparent 14% 22%);mask-image:linear-gradient(black,transparent);pointer-events:none}
+}
+@keyframes sink{to{opacity:0;transform:scale(1.2) rotate(-5deg);filter:grayscale(1) contrast(2)}}
+@keyframes surface-in{0%{opacity:0;transform:translateY(15%) scale(.9);filter:saturate(0)}40%{opacity:.55}100%{opacity:1}}
+@keyframes swim{from{transform:translate(24%,45%) skew(-16deg);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-group(swimmer),::view-transition-group(commands){z-index:4}
+ ::view-transition-old(swimmer){animation:depart .43s cubic-bezier(.58,.01,.8,.55) both}
+ ::view-transition-new(swimmer){animation:depart .58s var(--ease) reverse both}
+ ::view-transition-old(commands){animation:swim .29s ease-in reverse both}
+ ::view-transition-new(commands){animation:swim .36s .13s var(--ease) both}
+}
+@keyframes depart{0%{opacity:1}26%{filter:brightness(.1);transform:rotate(-4deg)}100%{opacity:0;transform:translate(-68%,-34%) rotate(28deg) scale(1.7);filter:brightness(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .page-start .step:not([hidden])>.scene-h,.page-map h1,.page-disc h1.scene-h,.page-about h1{view-transition-name:choice}
+ ::view-transition-group(choice){z-index:5;animation-duration:.46s;animation-timing-function:cubic-bezier(.52,.01,.14,1)}
+ ::view-transition-old(choice){animation:release .21s ease-in both}
+ ::view-transition-new(choice){animation:lock .26s .17s var(--ease) both}
+}
+@keyframes release{to{opacity:0;transform:scale(1.3) skew(-15deg)}}
+@keyframes lock{from{opacity:0;transform:scale(.75)}70%{transform:scale(1.06)}}
+@media(min-width:1000px){
+ .archive-head,.atlas-heading,#s1{position:relative;isolation:isolate}
+ :is(.archive-head,.atlas-heading,#s1)::after{content:"";position:absolute;inset:-10% 21% -8% 56%;background:url(diver.webp) 20% 84%/125% auto no-repeat,radial-gradient(#043ba5 1px,transparent 1.5px) 0 0/5px 5px,#3df;clip-path:polygon(15% 13%,100% 0,85% 87%,0 100%);z-index:-1;pointer-events:none;animation:swim .45s var(--ease)}
+ .atlas-page .atlas-heading::after{left:42%;right:32%}
+ #s1::after{inset:1% 0 auto 55%;height:clamp(155px,15vw,205px);background-size:100% auto,5px 5px,auto}
+}
+html.big :is(.archive-head,.atlas-heading,#s1)::after{display:none}
